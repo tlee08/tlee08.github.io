@@ -5,11 +5,11 @@
   "homepage": "https://tlee08.github.io",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "typecheck": "react-router typegen && tsc",
     "lint": "oxlint",
-    "preview": "vite preview",
-    "_postbuild": "cp build/client/index.html build/client/404.html && touch build/client/.nojekyll"
+    "postbuild": "cp build/client/index.html build/client/404.html && touch build/client/.nojekyll"
   },
   "dependencies": {
     "@mantine/carousel": "^9.8.3",

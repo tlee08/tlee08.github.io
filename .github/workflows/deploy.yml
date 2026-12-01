@@ -44,7 +44,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          # React Router framework mode outputs the SPA to build/client
           path: "./build/client"
 
   deploy:
