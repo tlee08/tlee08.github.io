@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import {
   Badge,
   Box,
+  Collapse,
   Container,
   Grid,
   Group,
@@ -13,9 +14,9 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { GlareCard, Magnetic, SkillDiagram, Stats } from "~/components/effects";
+import { GlareCard, Magnetic, ScrollOrb, Stats } from "~/components/effects";
+import { SkillGraph } from "~/components/skill-graph";
 import { Terminal } from "~/components/terminal";
-import type { TerminalLine } from "~/components/terminal";
 import { education } from "~/data/education";
 import { experience } from "~/data/experience";
 import { identity } from "~/data/identity";
@@ -47,20 +48,6 @@ function useActiveSectionTracking() {
     return () => observer.disconnect();
   }, [setActiveSection]);
 }
-
-const TERMINAL_LINES: TerminalLine[] = [
-  { kind: "cmd", text: "whoami" },
-  { kind: "out", text: "Timothy Lee — data scientist" },
-  { kind: "gap" },
-  { kind: "cmd", text: "cat role.txt" },
-  { kind: "out", text: identity.tagline },
-  { kind: "gap" },
-  { kind: "cmd", text: "ls ./projects" },
-  { kind: "out", text: "xl-nta   behavysis   cellcounter   newser" },
-  { kind: "gap" },
-  { kind: "cmd", text: "open ./socials" },
-  { kind: "out", text: "linkedin.com/in/timothy-lee   github.com/tlee08" },
-];
 
 const STATS = [
   { value: experience.length, label: "Roles" },
@@ -117,7 +104,7 @@ function Hero() {
             </Stack>
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 6 }}>
-            <Terminal lines={TERMINAL_LINES} prompt="tim@portfolio ~ $" />
+            <Terminal prompt="tim@portfolio ~ $" />
           </Grid.Col>
         </Grid>
       </Container>
@@ -177,31 +164,51 @@ function About() {
 }
 
 function Experience() {
+  const [open, setOpen] = useState<number | null>(0);
+
   return (
     <>
       <SectionHeading eyebrow="history" label="Experience" />
-      <Stack gap="md">
-        {experience.map((role) => (
-          <GlareCard key={role.role}>
-            <Group justify="space-between" align="flex-start" wrap="wrap" gap="xs">
-              <Box>
-                <Text component="h3">{role.role}</Text>
-                <Text component="span" className="meta">
-                  {role.organisation}
-                </Text>
-              </Box>
-              <Text component="span" className="meta period">
-                {role.period}
-              </Text>
-            </Group>
-            <List mt="md" spacing="xs">
-              {role.highlights.map((highlight) => (
-                <List.Item key={highlight}>{highlight}</List.Item>
-              ))}
-            </List>
-          </GlareCard>
-        ))}
-      </Stack>
+      <div className="timeline">
+        <span className="timeline__line" aria-hidden="true" />
+        {experience.map((role, index) => {
+          const isOpen = open === index;
+          return (
+            <div className="timeline__item" key={role.role}>
+              <span
+                className={`timeline__dot${index === 0 ? " is-current" : ""}`}
+                aria-hidden="true"
+              />
+              <div className={`card timeline__card${isOpen ? " is-open" : ""}`}>
+                <button
+                  type="button"
+                  className="timeline__head"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? null : index)}
+                >
+                  <span className="timeline__titles">
+                    <span className="timeline__role">{role.role}</span>
+                    <span className="meta">{role.organisation}</span>
+                  </span>
+                  <span className="timeline__side">
+                    <span className="period meta">{role.period}</span>
+                    <span className="timeline__chev" aria-hidden="true">
+                      +
+                    </span>
+                  </span>
+                </button>
+                <Collapse expanded={isOpen}>
+                  <List mt="md" spacing="xs">
+                    {role.highlights.map((highlight) => (
+                      <List.Item key={highlight}>{highlight}</List.Item>
+                    ))}
+                  </List>
+                </Collapse>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </>
   );
 }
@@ -239,36 +246,6 @@ function Education() {
   );
 }
 
-function Skills() {
-  return (
-    <>
-      <SectionHeading eyebrow="stack" label="Skills" />
-      <SkillDiagram />
-      <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
-        {skillGroups.map((group) => (
-          <GlareCard key={group.category}>
-            <Text component="h3" mb="sm">
-              {group.category}
-            </Text>
-            <List spacing="xs">
-              {group.items.map((item) => (
-                <List.Item key={item}>{item}</List.Item>
-              ))}
-            </List>
-          </GlareCard>
-        ))}
-      </SimpleGrid>
-      <Group gap="sm" mt="lg" justify="center">
-        {tooling.map((tool) => (
-          <span key={tool} className="chip">
-            {tool}
-          </span>
-        ))}
-      </Group>
-    </>
-  );
-}
-
 function Projects() {
   return (
     <>
@@ -298,6 +275,7 @@ export default function Home() {
 
   return (
     <>
+      <ScrollOrb />
       <div className="page-grid" aria-hidden="true" />
       <Hero />
 
@@ -317,7 +295,8 @@ export default function Home() {
         <Education />
       </Section>
       <Section id="skills" num="04">
-        <Skills />
+        <SectionHeading eyebrow="stack" label="Skills" />
+        <SkillGraph />
       </Section>
       <Section id="projects" num="05">
         <Projects />

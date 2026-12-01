@@ -164,26 +164,54 @@ export function Stats({
   );
 }
 
-/* ---------------- SkillDiagram ---------------- */
-export function SkillDiagram() {
+/* ---------------- ScrollOrb ---------------- */
+export function ScrollOrb() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (reduceMotion) {
+      el.style.transform = "";
+      return;
+    }
+
+    let raf = 0;
+    const update = () => {
+      const y = window.scrollY;
+      const spin = y * 0.06;
+      const tilt = 14 + y * 0.01;
+      el.style.transform = `rotateX(${tilt}deg) rotateZ(${spin}deg) translateY(${-y * 0.03}px)`;
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [reduceMotion]);
+
   return (
-    <svg
-      viewBox="0 0 640 180"
-      className="skill-diagram"
-      role="presentation"
-      aria-hidden="true"
-      fill="none"
-    >
-      <line x1="320" y1="90" x2="100" y2="45" className="diagram-line" />
-      <line x1="320" y1="90" x2="100" y2="135" className="diagram-line" />
-      <line x1="320" y1="90" x2="540" y2="90" className="diagram-line" />
-      <circle cx="320" cy="90" r="22" className="diagram-core" />
-      <circle cx="100" cy="45" r="10" className="diagram-node" />
-      <circle cx="100" cy="135" r="10" className="diagram-node" />
-      <circle cx="540" cy="90" r="10" className="diagram-node" />
-      <text x="320" y="95" textAnchor="middle" className="diagram-label">
-        TL
-      </text>
-    </svg>
+    <div className="scroll-orb" aria-hidden="true">
+      <div ref={ref} className="scroll-orb__inner">
+        <svg viewBox="0 0 400 400" className="scroll-orb__svg" fill="none">
+          <circle cx="200" cy="200" r="180" className="orb-ring" />
+          {Array.from({ length: 6 }, (_, i) => (
+            <ellipse key={`v${i}`} cx="200" cy="200" rx={30 + i * 26} ry="180" className="orb-ring" />
+          ))}
+          {Array.from({ length: 5 }, (_, i) => (
+            <ellipse key={`h${i}`} cx="200" cy="200" rx="180" ry={40 + i * 30} className="orb-ring" />
+          ))}
+        </svg>
+      </div>
+    </div>
   );
 }
