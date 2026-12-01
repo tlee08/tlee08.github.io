@@ -110,7 +110,7 @@ function Hero() {
                   </Magnetic>
                 ))}
               </Group>
-              <Text component="p" className="hero-hint" mt="md">
+              <Text component="p" className="hero-hint" mt="md" visibleFrom="sm">
                 <kbd className="kbd">⌘K</kbd>
                 to jump anywhere
               </Text>
