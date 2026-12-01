@@ -38,9 +38,6 @@ jobs:
       - name: Build
         run: pnpm run build
 
-      - name: Postbuild
-        run: pnpm run postbuild
-
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v6
 
