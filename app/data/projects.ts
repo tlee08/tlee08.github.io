@@ -17,4 +17,20 @@ export const projects: Project[] = [
     image: "/behavysis_CNN1_test_pcutoffs.png",
     alt: "Plot of prediction cutoffs from the Behavysis behaviour-analysis pipeline",
   },
+  {
+    title: "CellCounter",
+    description:
+      "Automated cFos cell counting and brain-region mapping for whole-brain microscopy, registering ~90 GB images to the Allen Mouse Brain Atlas.",
+    url: "https://github.com/tlee08/cellcounter",
+    image: "/cellcounter.png",
+    alt: "CellCounter documentation showing the pipeline from TIFF images through cell detection and registration to region mapping",
+  },
+  {
+    title: "Newser",
+    description:
+      "Daily news quiz app that generates fresh questions from live news with an LLM, refreshed automatically each morning by a scheduled job.",
+    url: "https://newser-kappa.vercel.app/",
+    image: "/newser.png",
+    alt: "Newser daily news quiz app showing a multiple-choice question and topic tabs",
+  },
 ];

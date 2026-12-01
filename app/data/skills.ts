@@ -4,26 +4,37 @@ export const skillGroups: SkillGroup[] = [
   {
     category: "Programming",
     items: [
-      "Experienced in Python for data-science analysis, ML development, GUI development, server hosting, and process automation.",
-      "Proficient in Java, SQL, C, and R.",
-      "Currently learning JavaScript, HTML, and CSS.",
+      "Python for data science, ML/DL development, GUI development, and process automation.",
+      "SQL, Java, C, R, and JavaScript.",
+      "Chinese — HSK Level 3.",
     ],
   },
   {
-    category: "Mathematics",
+    category: "Data & ML",
     items: [
-      "Proficient in statistical, probability, derivatives-pricing, and portfolio-selection theory.",
-      "Experienced in data wrangling, data visualisation, and data analysis.",
+      "ML, deep learning, and generative-AI model development.",
+      "Data visualisation, big-data processing, and 3D microscopy image analysis.",
+      "Cloud deployment with Docker and CI/CD.",
     ],
   },
   {
-    category: "Delivery",
+    category: "Maths & Delivery",
     items: [
-      "Led projects spanning data science, ML/DNN development, GUI/UX design, big-data processing, 3D image analysis, cybersecurity, and network-security research.",
-      "Adheres to best practices in Git, CI/CD, testing, containerisation, package management, storage and computational optimisation, and API documentation.",
+      "Probability, statistics, derivatives pricing, and portfolio optimisation.",
+      "API and UI design, testing, and computational optimisation.",
+      "Git, package management, and reproducible analysis workflows.",
     ],
   },
 ];
 
 // Tooling shown as icon chips (labels render as plain text where no icon exists).
-export const tooling: string[] = ["Python", "R", "Java", "C", "JavaScript", "Git"];
+export const tooling: string[] = [
+  "Python",
+  "SQL",
+  "Java",
+  "C",
+  "R",
+  "JavaScript",
+  "Git",
+  "Docker",
+];
