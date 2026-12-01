@@ -4,10 +4,10 @@ export const projects: Project[] = [
   {
     title: "Honours Project: XL-NTA",
     description:
-      "Research project applying machine learning to analyse neural activity.",
+      "Research project applying machine learning to infer user-viewed content from WiFi Channel State Information (CSI) and packet metadata.",
     url: "https://github.com/tlee08/XL-NTA",
     image: "/honours_CSI_heatmap_2.png",
-    alt: "Heatmap visualising neural activity from the XL-NTA honours project",
+    alt: "Heatmap visualising WiFi channel state information from the XL-NTA honours project",
   },
   {
     title: "Behavysis Pipeline",
