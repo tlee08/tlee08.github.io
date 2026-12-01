@@ -199,5 +199,12 @@ build
 /node_modules/
 
 # React Router
-/.react-router/
+/.react-router
 /build/
+
+######
+### Coding agents
+######
+
+/.opencode
+/.playwright-mcp
