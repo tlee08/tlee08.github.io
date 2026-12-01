@@ -214,7 +214,7 @@ function Projects() {
               underline="never"
               display="inline-block"
             >
-              View on GitHub →
+              View project →
             </Anchor>
           </Card>
         ))}
