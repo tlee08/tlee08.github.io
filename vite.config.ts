@@ -1,13 +1,9 @@
-import babel from "@rolldown/plugin-babel";
-import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig } from "vite";
 
-// https://vite.dev/config/
 export default defineConfig({
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: "serve",
+  plugins: [reactRouter()],
+  resolve: {
+    tsconfigPaths: true,
   },
-  base: "https://tlee08.github.io",
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
 });

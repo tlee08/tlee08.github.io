@@ -44,8 +44,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          # Use './dist' for Vite, or './build/client' for Create React App
-          path: "./dist"
+          path: "./build/client"
 
   deploy:
     environment:
