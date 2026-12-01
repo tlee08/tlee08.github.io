@@ -44,8 +44,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          # Use './dist' for Vite, or './build/client' for Create React App
-          path: "./dist"
+          # React Router framework mode outputs the SPA to build/client
+          path: "./build/client"
 
   deploy:
     environment:

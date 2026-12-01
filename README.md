@@ -1,35 +1,30 @@
-# React + TypeScript + Vite
+# tlee08.github.io
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Single-page application built with:
 
-Currently, two official plugins are available:
+- [React](https://react.dev) 19
+- [React Router](https://reactrouter.com) 8 (framework mode, SPA — `ssr: false`)
+- [Mantine](https://mantine.dev) 9
+- [Zustand](https://zustand.docs.pmnd.rs) 5
+- [Vite](https://vite.dev) 8
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Deployed to GitHub Pages via `.github/workflows/deploy.yml`.
 
-## React Compiler
+## Scripts
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- `pnpm dev` — start the dev server
+- `pnpm build` — type-safe production build to `build/client` (then copies `index.html` → `404.html` and adds `.nojekyll` for GH Pages SPA fallback)
+- `pnpm typecheck` — regenerate route types and type-check
+- `pnpm lint` — run oxlint
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Structure
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+app/
+  root.tsx          # Mantine provider + document shell
+  routes.ts         # route config (file-based)
+  entry.client.tsx  # client hydration entry
+  routes/           # route modules (layout, home, about)
+  stores/           # zustand stores
+public/             # static assets (favicon, etc.)
+```
