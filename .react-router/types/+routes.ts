@@ -14,27 +14,20 @@ type Pages = {
   "/": {
     params: {};
   };
-  "/about": {
-    params: {};
-  };
 };
 
 type RouteFiles = {
   "root.tsx": | {
     id: "root";
-    page: "/" | "/about";
+    page: | "/";
   };
   "routes/layout.tsx": | {
     id: "routes/layout";
-    page: "/" | "/about";
+    page: | "/";
   };
   "routes/home.tsx": | {
     id: "routes/home";
     page: | "/";
-  };
-  "routes/about.tsx": | {
-    id: "routes/about";
-    page: | "/about";
   };
 };
 
@@ -42,5 +35,4 @@ type RouteModules = {
   "root": typeof import("./app/root.tsx");
   "routes/layout": typeof import("./app/routes/layout.tsx");
   "routes/home": typeof import("./app/routes/home.tsx");
-  "routes/about": typeof import("./app/routes/about.tsx");
 };
