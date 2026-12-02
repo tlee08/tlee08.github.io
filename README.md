@@ -15,7 +15,7 @@ Deployed to GitHub Pages via `.github/workflows/deploy.yml`.
 - `pnpm dev` — start the dev server
 - `pnpm build` — type-safe production build to `build/client` (then copies `index.html` → `404.html` and adds `.nojekyll` for GH Pages SPA fallback)
 - `pnpm typecheck` — regenerate route types and type-check
-- `pnpm lint` — run oxlint
+- `pnpm lint` — run biome
 
 ## Structure
 
