@@ -1,9 +1,9 @@
 import {
-  Anchor,
   Badge,
-  Button,
-  Card,
+  Box,
+  Collapse,
   Container,
+  Grid,
   Group,
   Image,
   List,
@@ -12,12 +12,15 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { useEffect } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState } from "react";
+import { GlareCard, Magnetic, ScrollOrb } from "~/components/effects";
+import { SkillSpec } from "~/components/skill-spec";
+import { Terminal } from "~/components/terminal";
 import { education } from "~/data/education";
 import { experience } from "~/data/experience";
 import { identity } from "~/data/identity";
 import { projects } from "~/data/projects";
-import { skillGroups, tooling } from "~/data/skills";
 import { socials } from "~/data/socials";
 import { useUI } from "~/stores/ui";
 
@@ -48,97 +51,208 @@ function useActiveSectionTracking() {
 }
 
 function Hero() {
+  const [cursorSettled, setCursorSettled] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setCursorSettled(true), 5000);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
-    <Container size="lg">
-      <Stack align="center" gap="md" py={128}>
-        <Title order={1} ta="center">
-          {identity.name}
-        </Title>
-        <Text size="lg" ta="center" maw={640}>
-          {identity.tagline}
-        </Text>
-        <Group gap="sm" mt="md">
-          {socials.map((social) => (
-            <Button
-              key={social.label}
-              component="a"
-              href={social.url}
-              target="_blank"
-              rel="noreferrer"
-              variant="light"
-            >
-              {social.label}
-            </Button>
-          ))}
-        </Group>
-      </Stack>
-    </Container>
+    <section id="hero" className="hero">
+      <Container size="xl">
+        <Grid
+          align="center"
+          style={
+            { "--grid-gutter": "var(--mantine-spacing-xl)" } as CSSProperties
+          }
+        >
+          <Grid.Col span={{ base: 12, md: 5 }} style={{ minWidth: 0 }}>
+            <Stack gap="md" className="hero-in">
+              <Text component="p" className="hero-eyebrow">
+                ~/timothy-lee · portfolio
+              </Text>
+              <Title order={1} className="hero-name">
+                {identity.name}
+                <span
+                  className={`hero-cursor${cursorSettled ? " is-settled" : ""}`}
+                  aria-hidden="true"
+                />
+              </Title>
+              <Group gap="sm" mt="md">
+                <Magnetic>
+                  <a href="#projects" className="btn-primary">
+                    View projects
+                  </a>
+                </Magnetic>
+                {socials.map((social) => (
+                  <Magnetic key={social.label}>
+                    <a
+                      href={social.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn-ghost"
+                    >
+                      {social.label}
+                    </a>
+                  </Magnetic>
+                ))}
+              </Group>
+              <Text
+                component="p"
+                className="hero-hint"
+                mt="md"
+                visibleFrom="sm"
+              >
+                <kbd className="kbd">⌘K</kbd>
+                to jump anywhere
+              </Text>
+            </Stack>
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, md: 7 }} style={{ minWidth: 0 }}>
+            <Terminal prompt="tim@portfolio ~ $" />
+          </Grid.Col>
+        </Grid>
+      </Container>
+    </section>
+  );
+}
+
+function Section({
+  id,
+  num,
+  children,
+}: {
+  id: string;
+  num: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className="section">
+      <span className="ghost" aria-hidden="true">
+        {num}
+      </span>
+      <Container size="lg" className="section-inner">
+        {children}
+      </Container>
+    </section>
+  );
+}
+
+function SectionHeading({
+  eyebrow,
+  label,
+}: {
+  eyebrow: string;
+  label: string;
+}) {
+  return (
+    <header className="section-head">
+      <Text component="p" className="eyebrow">
+        {eyebrow}
+      </Text>
+      <Title order={2}>{label}</Title>
+    </header>
   );
 }
 
 function About() {
   return (
-    <Container size="lg">
-      <Title order={2}>About</Title>
-      <SimpleGrid
-        cols={{ base: 1, sm: 2 }}
-        spacing="xl"
-        mt="lg"
-        verticalSpacing="xl"
+    <>
+      <SectionHeading eyebrow="whoami" label="About" />
+      <Grid
+        align="center"
+        style={
+          { "--grid-gutter": "var(--mantine-spacing-xl)" } as CSSProperties
+        }
       >
-        <Stack gap="md">
-          {identity.about.map((paragraph) => (
-            <Text key={paragraph}>{paragraph}</Text>
-          ))}
-        </Stack>
-        <Image
-          src={identity.headshot.src}
-          alt={identity.headshot.alt}
-          radius="md"
-        />
-      </SimpleGrid>
-    </Container>
+        <Grid.Col span={{ base: 12, sm: 7 }}>
+          <Stack gap="md">
+            {identity.about.map((paragraph) => (
+              <Text key={paragraph} size="lg" style={{ lineHeight: 1.7 }}>
+                {paragraph}
+              </Text>
+            ))}
+          </Stack>
+        </Grid.Col>
+        <Grid.Col span={{ base: 12, sm: 5 }}>
+          <Image
+            src={identity.headshot.src}
+            alt={identity.headshot.alt}
+            radius="sm"
+            className="headshot"
+          />
+        </Grid.Col>
+      </Grid>
+    </>
   );
 }
 
 function Experience() {
+  const [open, setOpen] = useState<number | null>(0);
+
   return (
-    <Container size="lg">
-      <Title order={2}>Experience</Title>
-      <Stack gap="md" mt="lg">
-        {experience.map((role) => (
-          <Card key={role.role} withBorder padding="lg" radius="md">
-            <Group justify="space-between" align="flex-start" wrap="wrap">
-              <div>
-                <Text fw={700}>{role.role}</Text>
-                <Text c="dimmed">{role.organisation}</Text>
+    <>
+      <SectionHeading eyebrow="history" label="Experience" />
+      <div className="timeline">
+        <span className="timeline__line" aria-hidden="true" />
+        {experience.map((role, index) => {
+          const isOpen = open === index;
+          return (
+            <div className="timeline__item" key={role.role}>
+              <span
+                className={`timeline__dot${index === 0 ? " is-current" : ""}`}
+                aria-hidden="true"
+              />
+              <div className={`card timeline__card${isOpen ? " is-open" : ""}`}>
+                <button
+                  type="button"
+                  className="timeline__head"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? null : index)}
+                >
+                  <span className="timeline__titles">
+                    <span className="timeline__role">{role.role}</span>
+                    <span className="meta">{role.organisation}</span>
+                  </span>
+                  <span className="timeline__side">
+                    <span className="period meta">{role.period}</span>
+                    <span className="timeline__chev" aria-hidden="true">
+                      +
+                    </span>
+                  </span>
+                </button>
+                <Collapse expanded={isOpen}>
+                  <List mt="md" spacing="xs">
+                    {role.highlights.map((highlight) => (
+                      <List.Item key={highlight}>{highlight}</List.Item>
+                    ))}
+                  </List>
+                </Collapse>
               </div>
-              <Text size="sm" c="dimmed">
-                {role.period}
-              </Text>
-            </Group>
-            <List mt="sm" spacing="xs">
-              {role.highlights.map((highlight) => (
-                <List.Item key={highlight}>{highlight}</List.Item>
-              ))}
-            </List>
-          </Card>
-        ))}
-      </Stack>
-    </Container>
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }
 
 function Education() {
   return (
-    <Container size="lg">
-      <Title order={2}>Education</Title>
-      <Stack gap="md" mt="lg">
+    <>
+      <SectionHeading eyebrow="education" label="Education" />
+      <Stack gap="md">
         {education.map((item) => (
-          <Card key={item.degree} withBorder padding="lg" radius="md">
-            <Group justify="space-between" align="flex-start" wrap="wrap">
-              <div>
-                <Text fw={700}>
+          <div className="card" key={item.degree}>
+            <Group
+              justify="space-between"
+              align="flex-start"
+              wrap="wrap"
+              gap="xs"
+            >
+              <Box>
+                <Text component="h3">
                   {item.degree}
                   {item.field !== "—" && (
                     <Text span c="dimmed">
@@ -147,93 +261,53 @@ function Education() {
                     </Text>
                   )}
                 </Text>
-                <Text c="dimmed">
+                <Text className="meta">
                   {item.institution} · {item.period}
                 </Text>
-              </div>
-              <Badge variant="light">{item.result}</Badge>
+              </Box>
+              <Badge variant="light" color="amber">
+                {item.result}
+              </Badge>
             </Group>
-          </Card>
+          </div>
         ))}
       </Stack>
-    </Container>
-  );
-}
-
-function Skills() {
-  return (
-    <Container size="lg">
-      <Title order={2}>Skills</Title>
-      <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="xl" mt="lg">
-        {skillGroups.map((group) => (
-          <Card key={group.category} withBorder padding="lg" radius="md">
-            <Text fw={700} mb="sm">
-              {group.category}
-            </Text>
-            <List spacing="xs">
-              {group.items.map((item) => (
-                <List.Item key={item}>{item}</List.Item>
-              ))}
-            </List>
-          </Card>
-        ))}
-      </SimpleGrid>
-      <Group gap="sm" mt="lg">
-        {tooling.map((tool) => (
-          <Badge key={tool} size="lg" variant="light">
-            {tool}
-          </Badge>
-        ))}
-      </Group>
-    </Container>
+    </>
   );
 }
 
 function Projects() {
   return (
-    <Container size="lg">
-      <Title order={2}>Projects</Title>
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xl" mt="lg">
+    <>
+      <SectionHeading eyebrow="portfolio" label="Projects" />
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
         {projects.map((project) => (
-          <Card
+          <GlareCard
             key={project.title}
-            component="a"
             href={project.url}
-            target="_blank"
-            rel="noreferrer"
-            padding="lg"
-            radius="md"
-            withBorder
+            style={{ padding: 0 }}
           >
-            <Card.Section>
-              <Image src={project.image} alt={project.alt} height={220} />
-            </Card.Section>
-            <Text fw={700} mt="md">
-              {project.title}
-            </Text>
-            <Text size="sm" c="dimmed" mt="xs">
-              {project.description}
-            </Text>
-            <Group gap="xs" mt="sm">
-              {project.tags.map((tag) => (
-                <Badge key={tag} size="sm" variant="light">
-                  {tag}
-                </Badge>
-              ))}
-            </Group>
-            <Anchor
-              component="span"
-              size="sm"
-              mt="md"
-              underline="never"
-              display="inline-block"
-            >
-              View project →
-            </Anchor>
-          </Card>
+            <div className="project-media">
+              <Image src={project.image} alt={project.alt} />
+            </div>
+            <Box p="lg">
+              <Text component="h3">{project.title}</Text>
+              <Text size="sm" c="dimmed" mt="xs">
+                {project.description}
+              </Text>
+              <Group gap="xs" mt="sm">
+                {project.tags.map((tag) => (
+                  <Badge key={tag} size="sm" variant="light">
+                    {tag}
+                  </Badge>
+                ))}
+              </Group>
+              <span className="project-link">View project →</span>
+            </Box>
+          </GlareCard>
         ))}
       </SimpleGrid>
-    </Container>
+    </>
   );
 }
 
@@ -242,24 +316,26 @@ export default function Home() {
 
   return (
     <>
-      <section id="hero">
-        <Hero />
-      </section>
-      <section id="about" style={{ scrollMarginTop: 80 }}>
+      <ScrollOrb />
+      <div className="page-grid" aria-hidden="true" />
+      <Hero />
+
+      <Section id="about" num="01">
         <About />
-      </section>
-      <section id="experience" style={{ scrollMarginTop: 80 }}>
+      </Section>
+      <Section id="experience" num="02">
         <Experience />
-      </section>
-      <section id="education" style={{ scrollMarginTop: 80 }}>
+      </Section>
+      <Section id="education" num="03">
         <Education />
-      </section>
-      <section id="skills" style={{ scrollMarginTop: 80 }}>
-        <Skills />
-      </section>
-      <section id="projects" style={{ scrollMarginTop: 80 }}>
+      </Section>
+      <Section id="skills" num="04">
+        <SectionHeading eyebrow="stack" label="Skills" />
+        <SkillSpec />
+      </Section>
+      <Section id="projects" num="05">
         <Projects />
-      </section>
+      </Section>
     </>
   );
 }

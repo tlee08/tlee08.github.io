@@ -9,8 +9,12 @@ import {
   Text,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import type { SpotlightActionData } from "@mantine/spotlight";
+import { Spotlight, spotlight } from "@mantine/spotlight";
 import { Outlet } from "react-router";
+import { ScrollProgress } from "~/components/effects";
 import { identity } from "~/data/identity";
+import { projects } from "~/data/projects";
 import { socials } from "~/data/socials";
 import { useUI } from "~/stores/ui";
 
@@ -24,6 +28,64 @@ const sections = [
   { id: "projects", label: "Projects" },
 ];
 
+function scrollTo(id: string) {
+  document
+    .getElementById(id)
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+const monoGlyph = (text: string) => (
+  <span
+    style={{
+      fontFamily: "var(--mono)",
+      color: "var(--amber)",
+      fontWeight: 700,
+      fontSize: 13,
+    }}
+  >
+    {text}
+  </span>
+);
+
+const actions: SpotlightActionData[] = [
+  ...sections.map((section, i) => ({
+    id: `section-${section.id}`,
+    label: section.label,
+    description: `Jump to the ${section.label.toLowerCase()} section`,
+    leftSection: monoGlyph(`0${i + 1}`),
+    onClick: () => {
+      scrollTo(section.id);
+    },
+  })),
+  {
+    id: "top",
+    label: "Back to top",
+    description: "Scroll to the hero",
+    leftSection: monoGlyph("↑"),
+    onClick: () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+  },
+  ...socials.map((social) => ({
+    id: `social-${social.label}`,
+    label: social.label,
+    description: social.url,
+    leftSection: monoGlyph("↗"),
+    onClick: () => {
+      window.open(social.url, "_blank", "noreferrer");
+    },
+  })),
+  ...projects.map((project) => ({
+    id: `project-${project.title}`,
+    label: project.title,
+    description: project.url,
+    leftSection: monoGlyph("↗"),
+    onClick: () => {
+      window.open(project.url, "_blank", "noreferrer");
+    },
+  })),
+];
+
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const activeSection = useUI((state) => state.activeSection);
 
@@ -35,6 +97,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           href={`#${section.id}`}
           onClick={onNavigate}
           underline="never"
+          className="nav-link"
           data-active={activeSection === section.id || undefined}
         >
           {section.label}
@@ -49,15 +112,34 @@ export default function Layout() {
 
   return (
     <>
-      <Box component="header" pos="sticky" top={0} style={{ zIndex: 100 }}>
+      <ScrollProgress />
+      <Spotlight
+        actions={actions}
+        nothingFound="Nothing found"
+        highlightQuery
+        limit={8}
+        searchProps={{ placeholder: "Search sections, links, projects…" }}
+      />
+
+      <Box component="header" className="site-header">
         <Container size="lg">
           <Group h={64} justify="space-between">
-            <Anchor href="#hero" underline="never" fw={700}>
-              {identity.name}
+            <Anchor href="#hero" underline="never" className="brand">
+              <span className="brand__prompt">~</span>
+              timothy-lee
             </Anchor>
 
-            <Group gap="lg" visibleFrom="sm">
+            <Group gap="xs" visibleFrom="sm">
               <NavLinks />
+              <button
+                type="button"
+                className="kbd-btn"
+                onClick={spotlight.open}
+                aria-label="Open command palette"
+              >
+                <kbd className="kbd">⌘K</kbd>
+                Commands
+              </button>
             </Group>
 
             <Burger
@@ -87,7 +169,7 @@ export default function Layout() {
         <Outlet />
       </Box>
 
-      <Box component="footer">
+      <Box component="footer" className="site-footer">
         <Container size="lg">
           <Group justify="space-between" align="center" py="xl">
             <Group gap="md">
@@ -98,6 +180,7 @@ export default function Layout() {
                   target="_blank"
                   rel="noreferrer"
                   underline="never"
+                  className="footer-link"
                 >
                   {social.label}
                 </Anchor>
