@@ -405,18 +405,26 @@ export function Terminal({
               submit();
             }}
           >
-            <span className="terminal__prompt">{prompt}</span>
-            <input
-              className="terminal__input"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={onInputKeyDown}
-              aria-label="Terminal command input. Type help and press Enter."
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              placeholder="type 'help'"
-            />
+            <label className="terminal__prompt-line">
+              <span className="terminal__prompt">{prompt}</span>
+              <input
+                className="terminal__input"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={onInputKeyDown}
+                aria-label="Terminal command input. Type help and press Enter."
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                style={{ width: `${Math.max(input.length, 1)}ch` }}
+              />
+              <span className="terminal__caret" aria-hidden="true" />
+              {input.length === 0 && (
+                <span className="terminal__typed-hint" aria-hidden="true">
+                  type 'help'
+                </span>
+              )}
+            </label>
           </form>
         )}
       </div>

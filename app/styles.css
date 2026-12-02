@@ -464,7 +464,7 @@ button:focus-visible,
 
 .terminal__body {
   padding: 16px 18px 18px;
-  max-height: 440px;
+  height: 380px;
   overflow-y: auto;
 }
 
@@ -734,7 +734,7 @@ a.card {
 }
 
 .terminal__input {
-  flex: 1;
+  flex: none;
   min-width: 0;
   background: transparent;
   border: none;
@@ -744,7 +744,29 @@ a.card {
   font-family: var(--mono);
   font-size: inherit;
   line-height: inherit;
-  caret-color: var(--amber);
+  caret-color: transparent;
+}
+
+.terminal__prompt-line {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  cursor: text;
+}
+
+.terminal__caret {
+  display: inline-block;
+  width: 0.7em;
+  height: 1.3em;
+  margin-left: 1px;
+  background: var(--amber);
+  box-shadow: 0 0 10px rgba(255, 180, 84, 0.75);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+.terminal__typed-hint {
+  color: var(--faint);
+  margin-left: 8px;
 }
 
 .terminal__input::placeholder {
@@ -1124,7 +1146,7 @@ a.card {
   }
 
   .terminal__body {
-    max-height: 360px;
+    height: 300px;
   }
 
   .timeline {
