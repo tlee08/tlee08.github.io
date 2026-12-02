@@ -43,70 +43,74 @@ export function SkillSpec() {
   };
 
   return (
-    <div className="skill-spec">
-      <div
-        className="skill-spec__tabs"
-        role="tablist"
-        aria-label="Skill domains"
-        aria-orientation="vertical"
-      >
-        {skillGroups.map((domain, index) => (
-          <button
-            key={domain.category}
-            ref={(el) => {
-              tabRefs.current[index] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`skill-tab-${index}`}
-            aria-selected={index === active}
-            aria-controls={`skill-panel-${index}`}
-            tabIndex={index === active ? 0 : -1}
-            className={`skill-spec__tab${index === active ? " is-active" : ""}`}
-            onClick={() => setActive(index)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-          >
-            <span className="skill-spec__tabindex">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <span className="skill-spec__tabname">{domain.category}</span>
-            <span className="skill-spec__tabcount">{domain.items.length}</span>
-          </button>
-        ))}
-      </div>
-
-      <div
-        key={active}
-        className="skill-spec__panel"
-        role="tabpanel"
-        id={`skill-panel-${active}`}
-        aria-labelledby={`skill-tab-${active}`}
-      >
-        <div className="skill-spec__file">
-          <span className="skill-spec__path">
-            ~/skills/{slug(group.category)}.md
-          </span>
-          <span className="skill-spec__count">
-            {group.items.length} entries
-          </span>
-        </div>
-        <ul className="skill-spec__items">
-          {group.items.map((item, index) => (
-            <li
-              className="skill-spec__item"
-              key={item}
-              style={{ "--i": index } as CSSProperties}
+    <>
+      <div className="skill-spec">
+        <div
+          className="skill-spec__tabs"
+          role="tablist"
+          aria-label="Skill domains"
+          aria-orientation="vertical"
+        >
+          {skillGroups.map((domain, index) => (
+            <button
+              key={domain.category}
+              ref={(el) => {
+                tabRefs.current[index] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`skill-tab-${index}`}
+              aria-selected={index === active}
+              aria-controls={`skill-panel-${index}`}
+              tabIndex={index === active ? 0 : -1}
+              className={`skill-spec__tab${index === active ? " is-active" : ""}`}
+              onClick={() => setActive(index)}
+              onKeyDown={(event) => onKeyDown(event, index)}
             >
-              <span className="skill-spec__marker" aria-hidden="true">
-                &gt;
+              <span className="skill-spec__tabindex">
+                {String(index + 1).padStart(2, "0")}
               </span>
-              <span>{item}</span>
-            </li>
+              <span className="skill-spec__tabname">{domain.category}</span>
+              <span className="skill-spec__tabcount">
+                {domain.items.length}
+              </span>
+            </button>
           ))}
-        </ul>
+        </div>
+
+        <div
+          key={active}
+          className="skill-spec__panel"
+          role="tabpanel"
+          id={`skill-panel-${active}`}
+          aria-labelledby={`skill-tab-${active}`}
+        >
+          <div className="skill-spec__file">
+            <span className="skill-spec__path">
+              ~/skills/{slug(group.category)}.md
+            </span>
+            <span className="skill-spec__count">
+              {group.items.length} entries
+            </span>
+          </div>
+          <ul className="skill-spec__items">
+            {group.items.map((item, index) => (
+              <li
+                className="skill-spec__item"
+                key={item}
+                style={{ "--i": index } as CSSProperties}
+              >
+                <span className="skill-spec__marker" aria-hidden="true">
+                  &gt;
+                </span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
-      <Group gap="sm" wrap="wrap" className="skill-spec__tools">
+      <Group gap="sm" wrap="wrap" mt="md" className="skill-spec__tools">
         <span className="skill-spec__tools-label">toolbelt</span>
         {tooling.map((tool) => (
           <span key={tool} className="chip">
@@ -114,6 +118,6 @@ export function SkillSpec() {
           </span>
         ))}
       </Group>
-    </div>
+    </>
   );
 }

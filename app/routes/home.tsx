@@ -295,6 +295,13 @@ function Projects() {
               <Text size="sm" c="dimmed" mt="xs">
                 {project.description}
               </Text>
+              <Group gap="xs" mt="sm">
+                {project.tags.map((tag) => (
+                  <Badge key={tag} size="sm" variant="light">
+                    {tag}
+                  </Badge>
+                ))}
+              </Group>
               <span className="project-link">View project →</span>
             </Box>
           </GlareCard>
