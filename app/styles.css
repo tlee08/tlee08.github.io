@@ -295,24 +295,6 @@ button:focus-visible,
   padding-block: clamp(4rem, 10vw, 8rem);
 }
 
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 40%),
-    rgba(255, 180, 84, 0.05),
-    transparent 65%
-  );
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-}
-
-.hero.hero--spot::before {
-  opacity: 1;
-}
-
 .hero-in {
   animation: hero-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -423,6 +405,7 @@ button:focus-visible,
 
 /* ============ Terminal ============ */
 .terminal {
+  position: relative;
   width: 100%;
   min-width: 0;
   border: 1px solid var(--border-strong);
@@ -435,6 +418,26 @@ button:focus-visible,
   font-family: var(--mono);
   font-size: 0.86rem;
   line-height: 1.7;
+}
+
+.terminal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 40%),
+    rgba(255, 180, 84, 0.12),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.terminal:hover::after {
+  opacity: 1;
 }
 
 .terminal__bar {
@@ -467,6 +470,12 @@ button:focus-visible,
   color: var(--faint);
   font-size: 0.78rem;
   letter-spacing: 0.04em;
+}
+
+.terminal__bar,
+.terminal__body {
+  position: relative;
+  z-index: 1;
 }
 
 .terminal__body {

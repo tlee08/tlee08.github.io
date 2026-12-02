@@ -12,13 +12,8 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { useReducedMotion } from "@mantine/hooks";
-import type {
-  CSSProperties,
-  ReactNode,
-  PointerEvent as ReactPointerEvent,
-} from "react";
-import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { GlareCard, Magnetic, ScrollOrb } from "~/components/effects";
 import { SkillSpec } from "~/components/skill-spec";
 import { Terminal } from "~/components/terminal";
@@ -56,73 +51,15 @@ function useActiveSectionTracking() {
 }
 
 function Hero() {
-  const heroRef = useRef<HTMLElement>(null);
-  const reduceMotion = useReducedMotion();
-  const spot = useRef({ tx: 50, ty: 40, cx: 50, cy: 40, raf: 0, hover: false });
   const [cursorSettled, setCursorSettled] = useState(false);
-
-  useEffect(() => {
-    return () => {
-      if (spot.current.raf) cancelAnimationFrame(spot.current.raf);
-    };
-  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => setCursorSettled(true), 5000);
     return () => clearTimeout(timer);
   }, []);
 
-  const runLoop = () => {
-    const s = spot.current;
-    if (s.raf) return;
-    const tick = () => {
-      s.cx += (s.tx - s.cx) * 0.14;
-      s.cy += (s.ty - s.cy) * 0.14;
-      const el = heroRef.current;
-      if (el) {
-        el.style.setProperty("--mx", `${s.cx.toFixed(2)}%`);
-        el.style.setProperty("--my", `${s.cy.toFixed(2)}%`);
-      }
-      const settled =
-        Math.abs(s.tx - s.cx) < 0.05 && Math.abs(s.ty - s.cy) < 0.05;
-      if (!s.hover && settled) {
-        s.raf = 0;
-        return;
-      }
-      s.raf = requestAnimationFrame(tick);
-    };
-    s.raf = requestAnimationFrame(tick);
-  };
-
-  const onMove = (e: ReactPointerEvent<HTMLElement>) => {
-    if (reduceMotion) return;
-    const el = heroRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const s = spot.current;
-    s.tx = ((e.clientX - r.left) / r.width) * 100;
-    s.ty = ((e.clientY - r.top) / r.height) * 100;
-    if (!s.hover) {
-      s.hover = true;
-      el.classList.add("hero--spot");
-    }
-    runLoop();
-  };
-
-  const onLeave = () => {
-    const el = heroRef.current;
-    if (el) el.classList.remove("hero--spot");
-    spot.current.hover = false;
-  };
-
   return (
-    <section
-      id="hero"
-      className="hero"
-      ref={heroRef}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-    >
+    <section id="hero" className="hero">
       <Container size="xl">
         <Grid
           align="center"

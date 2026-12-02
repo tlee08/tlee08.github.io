@@ -369,7 +369,22 @@ export function Terminal({
   }, [introDone]);
 
   return (
-    <section className="terminal" aria-label="Interactive terminal">
+    <section
+      className="terminal"
+      aria-label="Interactive terminal"
+      onPointerMove={(e) => {
+        const el = e.currentTarget;
+        const r = el.getBoundingClientRect();
+        el.style.setProperty(
+          "--mx",
+          `${(((e.clientX - r.left) / r.width) * 100).toFixed(2)}%`,
+        );
+        el.style.setProperty(
+          "--my",
+          `${(((e.clientY - r.top) / r.height) * 100).toFixed(2)}%`,
+        );
+      }}
+    >
       <div className="terminal__bar">
         <span className="terminal__dot terminal__dot--red" />
         <span className="terminal__dot terminal__dot--amber" />
