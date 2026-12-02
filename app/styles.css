@@ -418,6 +418,8 @@ button:focus-visible,
 
 /* ============ Terminal ============ */
 .terminal {
+  width: 100%;
+  min-width: 0;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   background: var(--surface);
@@ -464,7 +466,7 @@ button:focus-visible,
 
 .terminal__body {
   padding: 16px 18px 18px;
-  height: 380px;
+  height: clamp(300px, 46vh, 440px);
   overflow-y: auto;
 }
 
@@ -751,6 +753,8 @@ a.card {
   display: flex;
   align-items: center;
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
   cursor: text;
 }
 
@@ -762,11 +766,22 @@ a.card {
   background: var(--amber);
   box-shadow: 0 0 10px rgba(255, 180, 84, 0.75);
   animation: blink 1s steps(2, start) infinite;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.terminal__input:focus ~ .terminal__caret {
+  opacity: 1;
 }
 
 .terminal__typed-hint {
   color: var(--faint);
   margin-left: 8px;
+  transition: opacity 0.12s ease;
+}
+
+.terminal__prompt-line:focus-within .terminal__typed-hint {
+  opacity: 0;
 }
 
 .terminal__input::placeholder {
@@ -1146,7 +1161,7 @@ a.card {
   }
 
   .terminal__body {
-    height: 300px;
+    height: clamp(240px, 38vh, 340px);
   }
 
   .timeline {
@@ -1202,5 +1217,179 @@ a.card {
     animation-iteration-count: 1 !important;
     /* biome-ignore lint/complexity/noImportantStyles: force reduced motion */
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============ Skill spec (tabbed, non-graph) ============ */
+.skill-spec {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.skill-spec__tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skill-spec__tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  cursor: pointer;
+  position: relative;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.skill-spec__tab:hover {
+  transform: translateX(2px);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.skill-spec__tab.is-active {
+  border-color: rgba(255, 180, 84, 0.55);
+  color: var(--amber);
+  background: rgba(255, 180, 84, 0.06);
+}
+
+.skill-spec__tab.is-active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+}
+
+.skill-spec__tabindex {
+  color: var(--faint);
+  font-size: 0.72rem;
+}
+
+.skill-spec__tabname {
+  flex: 1;
+  font-weight: 600;
+}
+
+.skill-spec__tabcount {
+  font-size: 0.72rem;
+  color: var(--faint);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.skill-spec__panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  min-height: 220px;
+}
+
+.skill-spec__file {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.skill-spec__path {
+  color: var(--amber);
+}
+
+.skill-spec__count {
+  color: var(--faint);
+}
+
+.skill-spec__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.skill-spec__item {
+  display: flex;
+  gap: 10px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text);
+  opacity: 0;
+  animation: spec-in 0.4s ease forwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.skill-spec__marker {
+  color: var(--green);
+  font-family: var(--mono);
+  flex-shrink: 0;
+}
+
+.skill-spec__tools {
+  margin-top: 4px;
+  align-items: center;
+}
+
+.skill-spec__tools-label {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-right: 4px;
+}
+
+@keyframes spec-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .skill-spec {
+    grid-template-columns: 1fr;
+  }
+
+  .skill-spec__tabs {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .skill-spec__tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .skill-spec__tab.is-active::before {
+    display: none;
   }
 }

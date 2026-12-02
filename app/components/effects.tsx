@@ -138,16 +138,14 @@ export function ScrollOrb() {
     let lastTime = 0;
 
     const apply = () => {
-      const y = window.scrollY;
-      const tilt = 14 + y * 0.01;
-      el.style.transform = `rotateX(${tilt}deg) rotateZ(${angle}deg) translateY(${-y * 0.03}px)`;
+      el.style.transform = `rotateX(0deg) rotateZ(${angle}deg)`;
     };
 
     const frame = (now: number) => {
       const dt = lastTime ? Math.min(64, now - lastTime) : 16;
       lastTime = now;
       angle += velocity * (dt / 16);
-      velocity *= 0.992 ** (dt / 16);
+      velocity *= 0.98 ** (dt / 16);
       apply();
       if (Math.abs(velocity) > 0.004) {
         raf = requestAnimationFrame(frame);
@@ -166,8 +164,8 @@ export function ScrollOrb() {
 
     const onScroll = () => {
       const y = window.scrollY;
-      velocity += (y - lastScroll) * 0.05;
-      velocity = Math.max(-10, Math.min(10, velocity));
+      velocity += (y - lastScroll) * 0.03;
+      velocity = Math.max(-3, Math.min(3, velocity));
       lastScroll = y;
       kick();
     };

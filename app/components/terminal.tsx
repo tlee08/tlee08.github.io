@@ -82,7 +82,18 @@ function useTypewriter(
       setPos({ line: action.line, char });
       actionIdx += 1;
       char = 0;
-      timer = window.setTimeout(step, 160 + Math.random() * 160);
+
+      // Advance to the next line immediately so its prompt (or gap) shows the
+      // instant the output lands, like a real shell. Then pause before typing
+      // the next command (a human "thinking" beat).
+      const next = actions[actionIdx];
+      if (!next) return;
+      setPos({ line: next.line, char: 0 });
+      if (next.kind === "type") {
+        timer = window.setTimeout(step, 320 + Math.random() * 280);
+      } else {
+        timer = window.setTimeout(step, 120 + Math.random() * 140);
+      }
     };
 
     timer = window.setTimeout(step, 420);

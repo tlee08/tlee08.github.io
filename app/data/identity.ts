@@ -8,7 +8,7 @@ export const identity = {
     "I believe using computing technology in clever, creative, and considered ways is the path forward to achieve this goal.",
   ],
   headshot: {
-    src: "/headshot.jpg",
+    src: "/Gemini_Generated_Image_x075a1x075a1x075.jpeg",
     alt: "Portrait of Timothy Lee",
   },
 } as const;

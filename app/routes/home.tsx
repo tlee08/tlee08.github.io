@@ -20,7 +20,7 @@ import type {
 } from "react";
 import { useEffect, useRef, useState } from "react";
 import { GlareCard, Magnetic, ScrollOrb } from "~/components/effects";
-import { SkillGraph } from "~/components/skill-graph";
+import { SkillSpec } from "~/components/skill-spec";
 import { Terminal } from "~/components/terminal";
 import { education } from "~/data/education";
 import { experience } from "~/data/experience";
@@ -378,7 +378,7 @@ export default function Home() {
       </Section>
       <Section id="skills" num="04">
         <SectionHeading eyebrow="stack" label="Skills" />
-        <SkillGraph />
+        <SkillSpec />
       </Section>
       <Section id="projects" num="05">
         <Projects />
