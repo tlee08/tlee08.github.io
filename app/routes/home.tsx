@@ -141,7 +141,6 @@ function Hero() {
                 {identity.name}
                 <span className="hero-cursor" aria-hidden="true" />
               </Title>
-              <Text className="hero-tagline">{identity.tagline}</Text>
               <Group gap="sm" mt="md">
                 <Magnetic>
                   <a href="#projects" className="btn-primary">
