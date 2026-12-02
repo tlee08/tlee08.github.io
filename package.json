@@ -7,9 +7,10 @@
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build",
+    "postbuild": "cp build/client/index.html build/client/404.html && touch build/client/.nojekyll",
+    "preview": "vite preview",
     "typecheck": "react-router typegen && tsc",
-    "lint": "biome check --write",
-    "postbuild": "cp build/client/index.html build/client/404.html && touch build/client/.nojekyll"
+    "lint": "biome check --write"
   },
   "dependencies": {
     "@mantine/carousel": "^9.8.3",
