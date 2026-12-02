@@ -19,14 +19,13 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from "react";
 import { useEffect, useRef, useState } from "react";
-import { GlareCard, Magnetic, ScrollOrb, Stats } from "~/components/effects";
+import { GlareCard, Magnetic, ScrollOrb } from "~/components/effects";
 import { SkillGraph } from "~/components/skill-graph";
 import { Terminal } from "~/components/terminal";
 import { education } from "~/data/education";
 import { experience } from "~/data/experience";
 import { identity } from "~/data/identity";
 import { projects } from "~/data/projects";
-import { skillGroups, tooling } from "~/data/skills";
 import { socials } from "~/data/socials";
 import { useUI } from "~/stores/ui";
 
@@ -55,13 +54,6 @@ function useActiveSectionTracking() {
     return () => observer.disconnect();
   }, [setActiveSection]);
 }
-
-const STATS = [
-  { value: experience.length, label: "Roles" },
-  { value: projects.length, label: "Projects" },
-  { value: tooling.length, label: "Core tools" },
-  { value: skillGroups.length, label: "Skill domains" },
-];
 
 function Hero() {
   const heroRef = useRef<HTMLElement>(null);
@@ -374,12 +366,6 @@ export default function Home() {
       <ScrollOrb />
       <div className="page-grid" aria-hidden="true" />
       <Hero />
-
-      <section aria-label="Highlights" className="stats-band">
-        <Container size="lg">
-          <Stats items={STATS} />
-        </Container>
-      </section>
 
       <Section id="about" num="01">
         <About />

@@ -289,7 +289,10 @@ button:focus-visible,
 .hero {
   position: relative;
   overflow: hidden;
-  padding-block: clamp(3rem, 8vw, 6rem);
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - 64px);
+  padding-block: clamp(4rem, 10vw, 8rem);
 }
 
 .hero::before {
@@ -460,15 +463,9 @@ button:focus-visible,
 }
 
 .terminal__body {
-  display: flex;
-  flex-direction: column;
   padding: 16px 18px 18px;
-  height: 320px;
+  max-height: 440px;
   overflow-y: auto;
-}
-
-.terminal__body > * {
-  flex-shrink: 0;
 }
 
 .terminal__line {
@@ -733,7 +730,7 @@ a.card {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: auto;
+  margin-top: 2px;
 }
 
 .terminal__input {
@@ -752,11 +749,6 @@ a.card {
 
 .terminal__input::placeholder {
   color: var(--faint);
-}
-
-.terminal__body {
-  max-height: 340px;
-  overflow-y: auto;
 }
 
 /* ============ Skill graph ============ */
@@ -1132,7 +1124,7 @@ a.card {
   }
 
   .terminal__body {
-    height: 300px;
+    max-height: 360px;
   }
 
   .timeline {

@@ -344,6 +344,12 @@ export function Terminal({
     }
   };
 
+  const lastIntro = INTRO[INTRO.length - 1];
+  const lastIntroText = lastIntro && "text" in lastIntro ? lastIntro.text : "";
+  const introDone =
+    fullIntro ||
+    (pos.line >= INTRO.length - 1 && pos.char >= lastIntroText.length);
+
   return (
     <section className="terminal" aria-label="Interactive terminal">
       <div className="terminal__bar">
@@ -391,26 +397,28 @@ export function Terminal({
           <LogLine key={logLine.id} line={logLine} prompt={prompt} />
         ))}
 
-        <form
-          className="terminal__prompt-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
-        >
-          <span className="terminal__prompt">{prompt}</span>
-          <input
-            className="terminal__input"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onInputKeyDown}
-            aria-label="Terminal command input. Type help and press Enter."
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            placeholder={fullIntro ? "type 'help'" : ""}
-          />
-        </form>
+        {introDone && (
+          <form
+            className="terminal__prompt-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit();
+            }}
+          >
+            <span className="terminal__prompt">{prompt}</span>
+            <input
+              className="terminal__input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={onInputKeyDown}
+              aria-label="Terminal command input. Type help and press Enter."
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              placeholder="type 'help'"
+            />
+          </form>
+        )}
       </div>
     </section>
   );

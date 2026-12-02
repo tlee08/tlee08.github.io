@@ -1,10 +1,10 @@
-import { useIntersection, useReducedMotion } from "@mantine/hooks";
+import { useReducedMotion } from "@mantine/hooks";
 import type {
   CSSProperties,
   ReactNode,
   PointerEvent as ReactPointerEvent,
 } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 /* ---------------- GlareCard ---------------- */
 export function GlareCard({
@@ -116,67 +116,6 @@ export function ScrollProgress() {
   }, []);
 
   return <div ref={ref} className="scroll-progress" aria-hidden="true" />;
-}
-
-/* ---------------- Stats ---------------- */
-function Stat({
-  value,
-  label,
-  trigger,
-}: {
-  value: number;
-  label: string;
-  trigger: boolean;
-}) {
-  const reduceMotion = useReducedMotion();
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    if (!trigger || reduceMotion) return;
-
-    let raf = 0;
-    const start = performance.now();
-    const duration = 1200;
-
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - (1 - t) ** 3;
-      setDisplay(Math.round(eased * value));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [trigger, value, reduceMotion]);
-
-  return (
-    <div className="stat">
-      <div className="stat__value">{reduceMotion ? value : display}</div>
-      <div className="stat__label">{label}</div>
-    </div>
-  );
-}
-
-export function Stats({
-  items,
-}: {
-  items: { value: number; label: string }[];
-}) {
-  const { ref, entry } = useIntersection({ threshold: 0.4 });
-  const inView = entry?.isIntersecting ?? false;
-
-  return (
-    <div ref={ref} className="stats">
-      {items.map((it) => (
-        <Stat
-          key={it.label}
-          value={it.value}
-          label={it.label}
-          trigger={inView}
-        />
-      ))}
-    </div>
-  );
 }
 
 /* ---------------- ScrollOrb ---------------- */
