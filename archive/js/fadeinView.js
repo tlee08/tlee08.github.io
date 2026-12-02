@@ -102,7 +102,7 @@
         });
       },
       // Thresholds for the observer are 0 (for exit) and 0.3 (for entry)
-      { threshold: [0, 0.3] }
+      { threshold: [0, 0.3] },
     );
     // Observing the given elements
     el_ls.forEach((el) => intObs.observe(el));
@@ -113,18 +113,18 @@
   // Making Observers
   const obsFadinEl = observerFactory(
     animateFiEl,
-    document.querySelectorAll(".fi-el")
+    document.querySelectorAll(".fi-el"),
   );
   const obsFadinElSoft = observerFactory(
     animateFiElSoft,
-    document.querySelectorAll(".fi-el-soft")
+    document.querySelectorAll(".fi-el-soft"),
   );
   const obsFadinChildren = observerFactory(
     animateFiChildren,
-    document.querySelectorAll(".fi-children")
+    document.querySelectorAll(".fi-children"),
   );
   const obsFadinTable = observerFactory(
     animateFiTable,
-    document.querySelectorAll(".fi-table")
+    document.querySelectorAll(".fi-table"),
   );
 }

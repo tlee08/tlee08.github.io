@@ -8,7 +8,7 @@
     "dev": "react-router dev",
     "build": "react-router build",
     "typecheck": "react-router typegen && tsc",
-    "lint": "oxlint",
+    "lint": "biome check --write",
     "postbuild": "cp build/client/index.html build/client/404.html && touch build/client/.nojekyll"
   },
   "dependencies": {
@@ -43,6 +43,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
+    "@biomejs/biome": "^2.6.9",
     "@react-router/dev": "^8.5.3",
     "@rolldown/plugin-babel": "^0.3.1",
     "@types/babel__core": "^7.20.5",
