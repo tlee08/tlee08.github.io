@@ -9,8 +9,8 @@ import {
   Text,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { Spotlight, spotlight } from "@mantine/spotlight";
 import type { SpotlightActionData } from "@mantine/spotlight";
+import { Spotlight, spotlight } from "@mantine/spotlight";
 import { Outlet } from "react-router";
 import { ScrollProgress } from "~/components/effects";
 import { identity } from "~/data/identity";
@@ -29,7 +29,9 @@ const sections = [
 ];
 
 function scrollTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document
+    .getElementById(id)
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 const monoGlyph = (text: string) => (

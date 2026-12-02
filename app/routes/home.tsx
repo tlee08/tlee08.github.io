@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import {
   Badge,
   Box,
@@ -14,6 +12,13 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { useReducedMotion } from "@mantine/hooks";
+import type {
+  CSSProperties,
+  ReactNode,
+  PointerEvent as ReactPointerEvent,
+} from "react";
+import { useEffect, useRef, useState } from "react";
 import { GlareCard, Magnetic, ScrollOrb, Stats } from "~/components/effects";
 import { SkillGraph } from "~/components/skill-graph";
 import { Terminal } from "~/components/terminal";
@@ -44,7 +49,9 @@ function useActiveSectionTracking() {
       { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
     );
 
-    sections.forEach((section) => observer.observe(section));
+    sections.forEach((section) => {
+      observer.observe(section);
+    });
     return () => observer.disconnect();
   }, [setActiveSection]);
 }
@@ -57,17 +64,74 @@ const STATS = [
 ];
 
 function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  const spot = useRef({ tx: 50, ty: 40, cx: 50, cy: 40, raf: 0, hover: false });
+
+  useEffect(() => {
+    return () => {
+      if (spot.current.raf) cancelAnimationFrame(spot.current.raf);
+    };
+  }, []);
+
+  const runLoop = () => {
+    const s = spot.current;
+    if (s.raf) return;
+    const tick = () => {
+      s.cx += (s.tx - s.cx) * 0.14;
+      s.cy += (s.ty - s.cy) * 0.14;
+      const el = heroRef.current;
+      if (el) {
+        el.style.setProperty("--mx", `${s.cx.toFixed(2)}%`);
+        el.style.setProperty("--my", `${s.cy.toFixed(2)}%`);
+      }
+      const settled =
+        Math.abs(s.tx - s.cx) < 0.05 && Math.abs(s.ty - s.cy) < 0.05;
+      if (!s.hover && settled) {
+        s.raf = 0;
+        return;
+      }
+      s.raf = requestAnimationFrame(tick);
+    };
+    s.raf = requestAnimationFrame(tick);
+  };
+
   const onMove = (e: ReactPointerEvent<HTMLElement>) => {
-    const el = e.currentTarget;
+    if (reduceMotion) return;
+    const el = heroRef.current;
+    if (!el) return;
     const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-    el.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    const s = spot.current;
+    s.tx = ((e.clientX - r.left) / r.width) * 100;
+    s.ty = ((e.clientY - r.top) / r.height) * 100;
+    if (!s.hover) {
+      s.hover = true;
+      el.classList.add("hero--spot");
+    }
+    runLoop();
+  };
+
+  const onLeave = () => {
+    const el = heroRef.current;
+    if (el) el.classList.remove("hero--spot");
+    spot.current.hover = false;
   };
 
   return (
-    <section id="hero" className="hero" onPointerMove={onMove}>
+    <section
+      id="hero"
+      className="hero"
+      ref={heroRef}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+    >
       <Container size="lg">
-        <Grid align="center" style={{ "--grid-gutter": "var(--mantine-spacing-xl)" } as CSSProperties}>
+        <Grid
+          align="center"
+          style={
+            { "--grid-gutter": "var(--mantine-spacing-xl)" } as CSSProperties
+          }
+        >
           <Grid.Col span={{ base: 12, md: 6 }}>
             <Stack gap="md" className="hero-in">
               <Text component="p" className="hero-eyebrow">
@@ -97,7 +161,12 @@ function Hero() {
                   </Magnetic>
                 ))}
               </Group>
-              <Text component="p" className="hero-hint" mt="md" visibleFrom="sm">
+              <Text
+                component="p"
+                className="hero-hint"
+                mt="md"
+                visibleFrom="sm"
+              >
                 <kbd className="kbd">⌘K</kbd>
                 to jump anywhere
               </Text>
@@ -112,7 +181,15 @@ function Hero() {
   );
 }
 
-function Section({ id, num, children }: { id: string; num: string; children: ReactNode }) {
+function Section({
+  id,
+  num,
+  children,
+}: {
+  id: string;
+  num: string;
+  children: ReactNode;
+}) {
   return (
     <section id={id} className="section">
       <span className="ghost" aria-hidden="true">
@@ -125,7 +202,13 @@ function Section({ id, num, children }: { id: string; num: string; children: Rea
   );
 }
 
-function SectionHeading({ eyebrow, label }: { eyebrow: string; label: string }) {
+function SectionHeading({
+  eyebrow,
+  label,
+}: {
+  eyebrow: string;
+  label: string;
+}) {
   return (
     <header className="section-head">
       <Text component="p" className="eyebrow">
@@ -140,7 +223,12 @@ function About() {
   return (
     <>
       <SectionHeading eyebrow="whoami" label="About" />
-      <Grid align="center" style={{ "--grid-gutter": "var(--mantine-spacing-xl)" } as CSSProperties}>
+      <Grid
+        align="center"
+        style={
+          { "--grid-gutter": "var(--mantine-spacing-xl)" } as CSSProperties
+        }
+      >
         <Grid.Col span={{ base: 12, sm: 7 }}>
           <Stack gap="md">
             {identity.about.map((paragraph) => (
@@ -219,8 +307,13 @@ function Education() {
       <SectionHeading eyebrow="education" label="Education" />
       <Stack gap="md">
         {education.map((item) => (
-          <GlareCard key={item.degree}>
-            <Group justify="space-between" align="flex-start" wrap="wrap" gap="xs">
+          <div className="card" key={item.degree}>
+            <Group
+              justify="space-between"
+              align="flex-start"
+              wrap="wrap"
+              gap="xs"
+            >
               <Box>
                 <Text component="h3">
                   {item.degree}
@@ -239,7 +332,7 @@ function Education() {
                 {item.result}
               </Badge>
             </Group>
-          </GlareCard>
+          </div>
         ))}
       </Stack>
     </>
@@ -252,7 +345,11 @@ function Projects() {
       <SectionHeading eyebrow="portfolio" label="Projects" />
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
         {projects.map((project) => (
-          <GlareCard key={project.title} href={project.url} style={{ padding: 0 }}>
+          <GlareCard
+            key={project.title}
+            href={project.url}
+            style={{ padding: 0 }}
+          >
             <div className="project-media">
               <Image src={project.image} alt={project.alt} />
             </div>

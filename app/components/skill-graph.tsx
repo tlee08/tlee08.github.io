@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { Group, List, Text } from "@mantine/core";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import { useRef, useState } from "react";
 import { skillGroups, tooling } from "~/data/skills";
 
 type GraphNode = {
@@ -11,10 +11,13 @@ type GraphNode = {
   kind: "center" | "domain" | "tool";
 };
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
 
 function buildInitial(): GraphNode[] {
-  const nodes: GraphNode[] = [{ id: "center", label: "TL", x: 50, y: 50, kind: "center" }];
+  const nodes: GraphNode[] = [
+    { id: "center", label: "TL", x: 50, y: 50, kind: "center" },
+  ];
 
   const domainAngles = [-90, 30, 150];
   skillGroups.forEach((group, i) => {
@@ -52,29 +55,42 @@ export function SkillGraph() {
   const [selectedDomain, setSelectedDomain] = useState<number | null>(0);
   const [dragging, setDragging] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const dragState = useRef<{ id: string; startX: number; startY: number; moved: boolean } | null>(
-    null,
-  );
+  const dragState = useRef<{
+    id: string;
+    startX: number;
+    startY: number;
+    moved: boolean;
+  } | null>(null);
 
-  const byId = new Map<string, GraphNode>(nodes.map((n): [string, GraphNode] => [n.id, n]));
+  const byId = new Map<string, GraphNode>(
+    nodes.map((n): [string, GraphNode] => [n.id, n]),
+  );
   const center = byId.get("center");
 
   const onPointerDown = (e: ReactPointerEvent<HTMLElement>, id: string) => {
     e.currentTarget.setPointerCapture(e.pointerId);
-    dragState.current = { id, startX: e.clientX, startY: e.clientY, moved: false };
+    dragState.current = {
+      id,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: false,
+    };
     setDragging(id);
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const state = dragState.current;
     if (!state) return;
-    if (Math.hypot(e.clientX - state.startX, e.clientY - state.startY) > 4) state.moved = true;
+    if (Math.hypot(e.clientX - state.startX, e.clientY - state.startY) > 4)
+      state.moved = true;
     const container = containerRef.current;
     if (!container) return;
     const rect = container.getBoundingClientRect();
     const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 8, 92);
     const y = clamp(((e.clientY - rect.top) / rect.height) * 100, 10, 90);
-    setNodes((prev) => prev.map((n) => (n.id === state.id ? { ...n, x, y } : n)));
+    setNodes((prev) =>
+      prev.map((n) => (n.id === state.id ? { ...n, x, y } : n)),
+    );
   };
 
   const endDrag = () => {
@@ -107,6 +123,7 @@ export function SkillGraph() {
         </button>
       </div>
 
+      {/* biome-ignore lint/a11y/useSemanticElements: interactive map container */}
       <div
         ref={containerRef}
         className="skill-graph"
@@ -116,7 +133,12 @@ export function SkillGraph() {
         onPointerUp={endDrag}
         onPointerLeave={endDrag}
       >
-        <svg className="graph-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <svg
+          className="graph-edges"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
           {EDGE_IDS.map((id) => {
             const node = byId.get(id);
             if (!node || !center) return null;
@@ -135,7 +157,10 @@ export function SkillGraph() {
         </svg>
 
         {nodes.map((node) => {
-          const style = { left: `${node.x}%`, top: `${node.y}%` } as CSSProperties;
+          const style = {
+            left: `${node.x}%`,
+            top: `${node.y}%`,
+          } as CSSProperties;
           const isDragging = dragging === node.id;
 
           if (node.kind === "domain") {

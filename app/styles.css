@@ -82,12 +82,27 @@ button:focus-visible,
   z-index: -1;
   pointer-events: none;
   background-image:
-    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(255, 180, 84, 0.06), transparent 60%),
+    radial-gradient(
+      ellipse 90% 55% at 50% -10%,
+      rgba(255, 180, 84, 0.06),
+      transparent 60%
+    ),
     linear-gradient(var(--border) 1px, transparent 1px),
     linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 100% 100%, 46px 46px, 46px 46px;
-  mask-image: radial-gradient(ellipse 95% 80% at 50% 0%, #000 40%, transparent 92%);
-  -webkit-mask-image: radial-gradient(ellipse 95% 80% at 50% 0%, #000 40%, transparent 92%);
+  background-size:
+    100% 100%,
+    46px 46px,
+    46px 46px;
+  mask-image: radial-gradient(
+    ellipse 95% 80% at 50% 0%,
+    #000 40%,
+    transparent 92%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 95% 80% at 50% 0%,
+    #000 40%,
+    transparent 92%
+  );
   opacity: 0.55;
 }
 
@@ -187,7 +202,9 @@ button:focus-visible,
   font-size: 0.78rem;
   cursor: pointer;
   min-height: 36px;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .kbd-btn:hover {
@@ -280,11 +297,17 @@ button:focus-visible,
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 40%),
-    rgba(255, 180, 84, 0.12),
+    240px circle at var(--mx, 50%) var(--my, 40%),
+    rgba(255, 180, 84, 0.05),
     transparent 65%
   );
+  opacity: 0;
+  transition: opacity 0.4s ease;
   pointer-events: none;
+}
+
+.hero.hero--spot::before {
+  opacity: 1;
 }
 
 .hero-in {
@@ -347,8 +370,12 @@ button:focus-visible,
   letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
-  transition: box-shadow 0.2s ease, border-color 0.15s ease, color 0.15s ease,
-    filter 0.2s ease, transform 0.12s ease;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    filter 0.2s ease,
+    transform 0.12s ease;
 }
 
 .btn-primary {
@@ -434,7 +461,8 @@ button:focus-visible,
 
 .terminal__body {
   padding: 16px 18px 18px;
-  min-height: 230px;
+  height: 320px;
+  overflow-y: auto;
 }
 
 .terminal__line {
@@ -519,7 +547,10 @@ button:focus-visible,
   border-radius: var(--radius);
   padding: 22px;
   overflow: hidden;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.25s ease;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.25s ease;
 }
 
 a.card {
@@ -615,7 +646,10 @@ a.card {
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 6px 14px;
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .chip:hover {
@@ -746,7 +780,9 @@ a.card {
   padding: 6px 14px;
   min-height: 36px;
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .graph-reset:hover {
@@ -760,7 +796,11 @@ a.card {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background:
-    radial-gradient(circle at 50% 50%, rgba(255, 180, 84, 0.05), transparent 62%),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 180, 84, 0.05),
+      transparent 62%
+    ),
     var(--surface);
   overflow: hidden;
   touch-action: pan-y;
@@ -807,7 +847,10 @@ a.card {
   border-radius: 999px;
   padding: 5px 11px;
   white-space: nowrap;
-  transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.2s ease,
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.2s ease,
     background-color 0.15s ease;
 }
 
@@ -821,7 +864,9 @@ a.card {
   width: 56px;
   height: 56px;
   padding: 0;
-  box-shadow: 0 0 0 6px rgba(255, 180, 84, 0.08), 0 0 34px -6px rgba(255, 180, 84, 0.5);
+  box-shadow:
+    0 0 0 6px rgba(255, 180, 84, 0.08),
+    0 0 34px -6px rgba(255, 180, 84, 0.5);
 }
 
 .gnode--domain {
@@ -949,7 +994,9 @@ a.card {
 .timeline__dot.is-current {
   background: var(--amber);
   border-color: var(--amber);
-  box-shadow: 0 0 0 4px rgba(255, 180, 84, 0.18), 0 0 16px rgba(255, 180, 84, 0.7);
+  box-shadow:
+    0 0 0 4px rgba(255, 180, 84, 0.18),
+    0 0 16px rgba(255, 180, 84, 0.7);
 }
 
 .timeline__card {
@@ -1012,7 +1059,9 @@ a.card {
   font-family: var(--mono);
   font-size: 1rem;
   line-height: 1;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .timeline__card.is-open .timeline__chev {
@@ -1062,7 +1111,7 @@ a.card {
   }
 
   .terminal__body {
-    max-height: 300px;
+    height: 300px;
   }
 
   .timeline {
@@ -1112,8 +1161,11 @@ a.card {
   *,
   *::before,
   *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: force reduced motion */
     animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: force reduced motion */
     animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: force reduced motion */
     transition-duration: 0.01ms !important;
   }
 }

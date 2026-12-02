@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useIntersection, useReducedMotion } from "@mantine/hooks";
+import type {
+  CSSProperties,
+  ReactNode,
+  PointerEvent as ReactPointerEvent,
+} from "react";
+import { useEffect, useRef, useState } from "react";
 
 /* ---------------- GlareCard ---------------- */
 export function GlareCard({
@@ -17,8 +21,14 @@ export function GlareCard({
   const onMove = (e: ReactPointerEvent<HTMLElement>) => {
     const el = e.currentTarget;
     const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-    el.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    el.style.setProperty(
+      "--mx",
+      `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`,
+    );
+    el.style.setProperty(
+      "--my",
+      `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`,
+    );
   };
 
   const cls = `card glare ${className}`.trim();
@@ -130,7 +140,7 @@ function Stat({
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
+      const eased = 1 - (1 - t) ** 3;
       setDisplay(Math.round(eased * value));
       if (t < 1) raf = requestAnimationFrame(tick);
     };
@@ -158,7 +168,12 @@ export function Stats({
   return (
     <div ref={ref} className="stats">
       {items.map((it) => (
-        <Stat key={it.label} value={it.value} label={it.label} trigger={inView} />
+        <Stat
+          key={it.label}
+          value={it.value}
+          label={it.label}
+          trigger={inView}
+        />
       ))}
     </div>
   );
@@ -202,13 +217,32 @@ export function ScrollOrb() {
   return (
     <div className="scroll-orb" aria-hidden="true">
       <div ref={ref} className="scroll-orb__inner">
-        <svg viewBox="0 0 400 400" className="scroll-orb__svg" fill="none">
+        <svg
+          viewBox="0 0 400 400"
+          className="scroll-orb__svg"
+          fill="none"
+          aria-hidden="true"
+        >
           <circle cx="200" cy="200" r="180" className="orb-ring" />
-          {Array.from({ length: 6 }, (_, i) => (
-            <ellipse key={`v${i}`} cx="200" cy="200" rx={30 + i * 26} ry="180" className="orb-ring" />
+          {[30, 56, 82, 108, 134, 160].map((rx) => (
+            <ellipse
+              key={rx}
+              cx="200"
+              cy="200"
+              rx={rx}
+              ry="180"
+              className="orb-ring"
+            />
           ))}
-          {Array.from({ length: 5 }, (_, i) => (
-            <ellipse key={`h${i}`} cx="200" cy="200" rx="180" ry={40 + i * 30} className="orb-ring" />
+          {[40, 70, 100, 130, 160].map((ry) => (
+            <ellipse
+              key={ry}
+              cx="200"
+              cy="200"
+              rx="180"
+              ry={ry}
+              className="orb-ring"
+            />
           ))}
         </svg>
       </div>

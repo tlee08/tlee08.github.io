@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@mantine/hooks";
+import { useEffect, useRef, useState } from "react";
 import { education } from "~/data/education";
 import { experience } from "~/data/experience";
 import { identity } from "~/data/identity";
@@ -14,50 +14,78 @@ export type TerminalLine =
   | { kind: "err"; text: string }
   | { kind: "gap" };
 
-const INTRO: TerminalLine[] = [
-  { kind: "cmd", text: "whoami" },
-  { kind: "out", text: `${identity.name} — data scientist` },
-  { kind: "gap" },
-  { kind: "cmd", text: "cat role.md" },
-  { kind: "out", text: identity.tagline },
-  { kind: "gap" },
-  { kind: "info", text: "# type 'help' to explore" },
+type IntroLine = TerminalLine & { id: string };
+type LogEntry = TerminalLine & { id: number };
+
+const INTRO: IntroLine[] = [
+  { id: "i0", kind: "cmd", text: "whoami" },
+  { id: "i1", kind: "out", text: `${identity.name} — data scientist` },
+  { id: "i2", kind: "gap" },
+  { id: "i3", kind: "cmd", text: "cat role.md" },
+  { id: "i4", kind: "out", text: identity.tagline },
 ];
 
-const TYPE_MS = 14;
-const LINE_PAUSE_MS = 200;
+type Action = { kind: "type" | "reveal"; line: number };
 
-function useTypewriter(lines: TerminalLine[], reduceMotion: boolean, skip: boolean) {
+function useTypewriter(
+  lines: TerminalLine[],
+  reduceMotion: boolean,
+  skip: boolean,
+) {
   const [pos, setPos] = useState({ line: 0, char: 0 });
 
   useEffect(() => {
     if (reduceMotion || skip) return;
 
+    const actions: Action[] = lines.map((l, i) => ({
+      kind: l.kind === "cmd" ? "type" : "reveal",
+      line: i,
+    }));
+
     let cancelled = false;
     let timer = 0;
-    let line = 0;
+    let actionIdx = 0;
     let char = 0;
 
-    const tick = () => {
-      if (cancelled) return;
-      const current = lines[line];
-      const max = current && "text" in current ? current.text.length : 0;
-
-      if (char < max) {
-        char += 1;
-        setPos({ line, char });
-        timer = window.setTimeout(tick, TYPE_MS);
-      } else if (line + 1 < lines.length) {
-        line += 1;
-        char = 0;
-        setPos({ line, char: 0 });
-        timer = window.setTimeout(tick, LINE_PAUSE_MS);
-      } else {
-        setPos({ line, char: max });
-      }
+    const textOf = (index: number) => {
+      const l = lines[index];
+      return l && "text" in l ? l.text : "";
     };
 
-    timer = window.setTimeout(tick, 380);
+    const step = () => {
+      if (cancelled) return;
+      if (actionIdx >= actions.length) return;
+      const action = actions[actionIdx];
+      if (!action) return;
+      const text = textOf(action.line);
+
+      if (action.kind === "type") {
+        if (char < text.length) {
+          char += 1;
+          setPos({ line: action.line, char });
+          const cadence =
+            45 +
+            Math.random() * 80 +
+            (Math.random() < 0.1 ? 180 + Math.random() * 160 : 0);
+          timer = window.setTimeout(step, cadence);
+          return;
+        }
+        // whole command typed → "think" pause before the machine answers
+        actionIdx += 1;
+        char = 0;
+        timer = window.setTimeout(step, 380 + Math.random() * 300);
+        return;
+      }
+
+      // output appears in one batch (not typed)
+      char = text.length;
+      setPos({ line: action.line, char });
+      actionIdx += 1;
+      char = 0;
+      timer = window.setTimeout(step, 160 + Math.random() * 160);
+    };
+
+    timer = window.setTimeout(step, 420);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -114,7 +142,10 @@ function runCommand(raw: string): TerminalLine[] {
       return [line(arg)];
     case "ls":
       if (argLower.startsWith("project")) {
-        return [info("projects/"), ...projects.map((p) => line(`  ${p.title}`))];
+        return [
+          info("projects/"),
+          ...projects.map((p) => line(`  ${p.title}`)),
+        ];
       }
       return [
         line("about.md   role.md   experience.md   education.md   skills.md"),
@@ -143,14 +174,23 @@ function runCommand(raw: string): TerminalLine[] {
 
       const project = findProject(arg);
       if (project) {
-        return [info(`# ${project.title}`), line(project.description), line(project.url)];
+        return [
+          info(`# ${project.title}`),
+          line(project.description),
+          line(project.url),
+        ];
       }
       return [err(`cat: ${arg}: no such file`)];
     }
     case "open": {
       if (!arg) return [err("open: missing target")];
       if (argLower.includes("github")) {
-        return [line(socials.find((s) => s.label === "GitHub")?.url ?? "github.com/tlee08")];
+        return [
+          line(
+            socials.find((s) => s.label === "GitHub")?.url ??
+              "github.com/tlee08",
+          ),
+        ];
       }
       if (argLower.includes("linkedin")) {
         return [line(socials.find((s) => s.label === "LinkedIn")?.url ?? "")];
@@ -187,10 +227,17 @@ function runCommand(raw: string): TerminalLine[] {
       ];
     case "social":
     case "socials":
-      return [info("links:"), ...socials.map((s) => line(`  ${s.label}  ${s.url}`))];
+      return [
+        info("links:"),
+        ...socials.map((s) => line(`  ${s.label}  ${s.url}`)),
+      ];
     case "sudo":
     case "su":
-      return [err("timothy is not in the sudoers file. This incident has been reported.")];
+      return [
+        err(
+          "timothy is not in the sudoers file. This incident has been reported.",
+        ),
+      ];
     case "rm":
       return [err(`rm: refusing to remove '${arg || "*"}'. nice try.`)];
     case "exit":
@@ -217,7 +264,11 @@ function LogLine({ line: l, prompt }: { line: TerminalLine; prompt: string }) {
     );
   }
   const cls =
-    l.kind === "info" ? "terminal__info" : l.kind === "err" ? "terminal__err" : "terminal__out";
+    l.kind === "info"
+      ? "terminal__info"
+      : l.kind === "err"
+        ? "terminal__err"
+        : "terminal__out";
   return (
     <div className="terminal__line">
       <span className={cls}>{l.text}</span>
@@ -225,19 +276,24 @@ function LogLine({ line: l, prompt }: { line: TerminalLine; prompt: string }) {
   );
 }
 
-export function Terminal({ prompt = "tim@portfolio ~ $" }: { prompt?: string }) {
+export function Terminal({
+  prompt = "tim@portfolio ~ $",
+}: {
+  prompt?: string;
+}) {
   const reduceMotion = useReducedMotion();
-  const [log, setLog] = useState<TerminalLine[]>([]);
+  const [log, setLog] = useState<LogEntry[]>([]);
   const [input, setInput] = useState("");
+  const logId = useRef(0);
   const [history, setHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
   const [skipIntro, setSkipIntro] = useState(false);
   const pos = useTypewriter(INTRO, reduceMotion, skipIntro);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const fullIntro = reduceMotion || skipIntro;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-scroll to bottom when output or intro advances
   useEffect(() => {
     const el = bodyRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -257,7 +313,14 @@ export function Terminal({ prompt = "tim@portfolio ~ $" }: { prompt?: string }) 
       return;
     }
 
-    setLog((prev) => [...prev, { kind: "cmd", text: value }, ...runCommand(value), { kind: "gap" }]);
+    let nextId = logId.current;
+    const entries: LogEntry[] = [
+      { kind: "cmd", text: value, id: nextId++ },
+      ...runCommand(value).map((l): LogEntry => ({ ...l, id: nextId++ })),
+      { kind: "gap", id: nextId++ },
+    ];
+    logId.current = nextId;
+    setLog((prev) => [...prev, ...entries]);
   };
 
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -282,29 +345,29 @@ export function Terminal({ prompt = "tim@portfolio ~ $" }: { prompt?: string }) 
   };
 
   return (
-    <div className="terminal" role="region" aria-label="Interactive terminal">
+    <section className="terminal" aria-label="Interactive terminal">
       <div className="terminal__bar">
         <span className="terminal__dot terminal__dot--red" />
         <span className="terminal__dot terminal__dot--amber" />
         <span className="terminal__dot terminal__dot--green" />
         <span className="terminal__title">timothy-lee — zsh</span>
       </div>
-      <div
-        className="terminal__body"
-        ref={bodyRef}
-        onClick={() => inputRef.current?.focus()}
-      >
+      <div className="terminal__body" ref={bodyRef}>
         {INTRO.map((introLine, i) => {
           if (!fullIntro && i > pos.line) return null;
           if (introLine.kind === "gap") {
-            return <div key={`intro-${i}`} className="terminal__gap" />;
+            return <div key={introLine.id} className="terminal__gap" />;
           }
           const text = fullIntro
             ? introLine.text
             : i < pos.line
               ? introLine.text
               : introLine.text.slice(0, pos.char);
-          const active = !fullIntro && i === pos.line;
+          const typing =
+            !fullIntro &&
+            i === pos.line &&
+            introLine.kind === "cmd" &&
+            pos.char < introLine.text.length;
           const cls =
             introLine.kind === "cmd"
               ? "terminal__cmd"
@@ -314,16 +377,18 @@ export function Terminal({ prompt = "tim@portfolio ~ $" }: { prompt?: string }) 
                   ? "terminal__err"
                   : "terminal__out";
           return (
-            <div key={`intro-${i}`} className="terminal__line">
-              {introLine.kind === "cmd" && <span className="terminal__prompt">{prompt}</span>}
+            <div key={introLine.id} className="terminal__line">
+              {introLine.kind === "cmd" && (
+                <span className="terminal__prompt">{prompt}</span>
+              )}
               <span className={cls}>{text}</span>
-              {active && <Cursor />}
+              {typing && <Cursor />}
             </div>
           );
         })}
 
-        {log.map((logLine, i) => (
-          <LogLine key={`log-${i}`} line={logLine} prompt={prompt} />
+        {log.map((logLine) => (
+          <LogLine key={logLine.id} line={logLine} prompt={prompt} />
         ))}
 
         <form
@@ -335,7 +400,6 @@ export function Terminal({ prompt = "tim@portfolio ~ $" }: { prompt?: string }) 
         >
           <span className="terminal__prompt">{prompt}</span>
           <input
-            ref={inputRef}
             className="terminal__input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -348,6 +412,6 @@ export function Terminal({ prompt = "tim@portfolio ~ $" }: { prompt?: string }) 
           />
         </form>
       </div>
-    </div>
+    </section>
   );
 }
