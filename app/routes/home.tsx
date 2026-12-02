@@ -124,7 +124,7 @@ function Hero() {
             { "--grid-gutter": "var(--mantine-spacing-xl)" } as CSSProperties
           }
         >
-          <Grid.Col span={{ base: 12, md: 6 }}>
+          <Grid.Col span={{ base: 12, md: 6 }} style={{ minWidth: 0 }}>
             <Stack gap="md" className="hero-in">
               <Text component="p" className="hero-eyebrow">
                 ~/timothy-lee · portfolio
@@ -163,7 +163,7 @@ function Hero() {
               </Text>
             </Stack>
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 6 }}>
+          <Grid.Col span={{ base: 12, md: 6 }} style={{ minWidth: 0 }}>
             <Terminal prompt="tim@portfolio ~ $" />
           </Grid.Col>
         </Grid>

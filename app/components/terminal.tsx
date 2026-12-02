@@ -361,6 +361,13 @@ export function Terminal({
     fullIntro ||
     (pos.line >= INTRO.length - 1 && pos.char >= lastIntroText.length);
 
+  const [promptReady, setPromptReady] = useState(false);
+  useEffect(() => {
+    if (!introDone) return;
+    const timer = window.setTimeout(() => setPromptReady(true), 320);
+    return () => window.clearTimeout(timer);
+  }, [introDone]);
+
   return (
     <section className="terminal" aria-label="Interactive terminal">
       <div className="terminal__bar">
@@ -408,7 +415,7 @@ export function Terminal({
           <LogLine key={logLine.id} line={logLine} prompt={prompt} />
         ))}
 
-        {introDone && (
+        {promptReady && (
           <form
             className="terminal__prompt-row"
             onSubmit={(e) => {

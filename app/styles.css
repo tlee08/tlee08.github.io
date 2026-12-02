@@ -1202,6 +1202,27 @@ a.card {
   }
 }
 
+/* Terminal: content must never drive its width. */
+.terminal {
+  max-width: 100%;
+}
+
+/* .hero is display:flex for vertical centering; without this, its Container is
+   a content-sized flex item, so the terminal's typed text widens the whole row. */
+.hero > .mantine-Container-root {
+  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.terminal__body {
+  overflow-x: hidden;
+}
+
+.terminal__line {
+  overflow-wrap: anywhere;
+}
+
 /* Respect users who prefer reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   html {
