@@ -331,6 +331,11 @@ button:focus-visible,
   animation: blink 1.2s steps(2, start) infinite;
 }
 
+.hero-cursor.is-settled {
+  animation: none;
+  visibility: visible;
+}
+
 .hero-tagline {
   color: var(--muted);
   font-size: 1.1rem;

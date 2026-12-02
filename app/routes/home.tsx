@@ -59,11 +59,17 @@ function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const spot = useRef({ tx: 50, ty: 40, cx: 50, cy: 40, raf: 0, hover: false });
+  const [cursorSettled, setCursorSettled] = useState(false);
 
   useEffect(() => {
     return () => {
       if (spot.current.raf) cancelAnimationFrame(spot.current.raf);
     };
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setCursorSettled(true), 5000);
+    return () => clearTimeout(timer);
   }, []);
 
   const runLoop = () => {
@@ -117,21 +123,24 @@ function Hero() {
       onPointerMove={onMove}
       onPointerLeave={onLeave}
     >
-      <Container size="lg">
+      <Container size="xl">
         <Grid
           align="center"
           style={
             { "--grid-gutter": "var(--mantine-spacing-xl)" } as CSSProperties
           }
         >
-          <Grid.Col span={{ base: 12, md: 6 }} style={{ minWidth: 0 }}>
+          <Grid.Col span={{ base: 12, md: 5 }} style={{ minWidth: 0 }}>
             <Stack gap="md" className="hero-in">
               <Text component="p" className="hero-eyebrow">
                 ~/timothy-lee · portfolio
               </Text>
               <Title order={1} className="hero-name">
                 {identity.name}
-                <span className="hero-cursor" aria-hidden="true" />
+                <span
+                  className={`hero-cursor${cursorSettled ? " is-settled" : ""}`}
+                  aria-hidden="true"
+                />
               </Title>
               <Group gap="sm" mt="md">
                 <Magnetic>
@@ -163,7 +172,7 @@ function Hero() {
               </Text>
             </Stack>
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 6 }} style={{ minWidth: 0 }}>
+          <Grid.Col span={{ base: 12, md: 7 }} style={{ minWidth: 0 }}>
             <Terminal prompt="tim@portfolio ~ $" />
           </Grid.Col>
         </Grid>
