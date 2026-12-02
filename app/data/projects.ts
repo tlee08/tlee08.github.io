@@ -26,7 +26,11 @@ export const projects: Project[] = [
     url: "https://github.com/tlee08/cellcounter",
     image: "/cellcounter.png",
     alt: "CellCounter documentation showing the pipeline from TIFF images through cell detection and registration to region mapping",
-    tags: ["GPU-accelerated processing", "Chunking & parallel processing", "Image processing"],
+    tags: [
+      "GPU-accelerated processing",
+      "Chunking & parallel processing",
+      "Image processing",
+    ],
   },
   {
     title: "Newser",

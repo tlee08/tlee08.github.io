@@ -40,7 +40,9 @@ function useActiveSectionTracking() {
       { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
     );
 
-    sections.forEach((section) => observer.observe(section));
+    sections.forEach((section) => {
+      observer.observe(section);
+    });
     return () => observer.disconnect();
   }, [setActiveSection]);
 }
@@ -212,6 +214,13 @@ function Projects() {
             <Text size="sm" c="dimmed" mt="xs">
               {project.description}
             </Text>
+            <Group gap="xs" mt="sm">
+              {project.tags.map((tag) => (
+                <Badge key={tag} size="sm" variant="light">
+                  {tag}
+                </Badge>
+              ))}
+            </Group>
             <Anchor
               component="span"
               size="sm"

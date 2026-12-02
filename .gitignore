@@ -208,3 +208,6 @@ build
 
 /.opencode
 /.playwright-mcp
+
+# Personal CV — contains phone number, do NOT commit
+archive/Timothy_Lee_CV.pdf
