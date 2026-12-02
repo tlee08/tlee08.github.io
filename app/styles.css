@@ -460,9 +460,15 @@ button:focus-visible,
 }
 
 .terminal__body {
+  display: flex;
+  flex-direction: column;
   padding: 16px 18px 18px;
   height: 320px;
   overflow-y: auto;
+}
+
+.terminal__body > * {
+  flex-shrink: 0;
 }
 
 .terminal__line {
@@ -489,11 +495,12 @@ button:focus-visible,
 
 .terminal__cursor {
   display: inline-block;
-  width: 9px;
-  height: 1.15em;
-  margin-left: 3px;
+  width: 0.7em;
+  height: 1.25em;
+  margin-left: 2px;
   vertical-align: text-bottom;
   background: var(--amber);
+  box-shadow: 0 0 10px rgba(255, 180, 84, 0.75);
   animation: blink 1s steps(2, start) infinite;
 }
 
@@ -726,7 +733,7 @@ a.card {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 2px;
+  margin-top: auto;
 }
 
 .terminal__input {
@@ -820,6 +827,14 @@ a.card {
   stroke-width: 1;
   stroke-dasharray: 3 5;
   opacity: 0.85;
+  transition:
+    stroke 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.graph-edge.is-lit {
+  stroke: var(--amber);
+  opacity: 1;
 }
 
 .gnode {
@@ -925,6 +940,12 @@ a.card {
 .gnode.is-dragging .gnode__body {
   border-color: var(--amber);
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
+}
+
+.gnode.is-lit .gnode__body {
+  border-color: var(--amber);
+  color: var(--amber-soft);
+  box-shadow: 0 0 18px -4px rgba(255, 180, 84, 0.65);
 }
 
 @keyframes gn-float {

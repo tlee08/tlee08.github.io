@@ -193,24 +193,51 @@ export function ScrollOrb() {
     }
 
     let raf = 0;
-    const update = () => {
+    let lastScroll = window.scrollY;
+    let velocity = 0;
+    let angle = 0;
+    let lastTime = 0;
+
+    const apply = () => {
       const y = window.scrollY;
-      const spin = y * 0.06;
       const tilt = 14 + y * 0.01;
-      el.style.transform = `rotateX(${tilt}deg) rotateZ(${spin}deg) translateY(${-y * 0.03}px)`;
-    };
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
+      el.style.transform = `rotateX(${tilt}deg) rotateZ(${angle}deg) translateY(${-y * 0.03}px)`;
     };
 
-    update();
+    const frame = (now: number) => {
+      const dt = lastTime ? Math.min(64, now - lastTime) : 16;
+      lastTime = now;
+      angle += velocity * (dt / 16);
+      velocity *= 0.955 ** (dt / 16);
+      apply();
+      if (Math.abs(velocity) > 0.01) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        velocity = 0;
+        raf = 0;
+      }
+    };
+
+    const kick = () => {
+      if (!raf) {
+        lastTime = 0;
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      velocity += (y - lastScroll) * 0.18;
+      velocity = Math.max(-40, Math.min(40, velocity));
+      lastScroll = y;
+      kick();
+    };
+
+    apply();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
     };
   }, [reduceMotion]);
 
