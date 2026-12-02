@@ -33,11 +33,11 @@
       iconData.pageIsTop = pageIsTop;
       elIcon.animate(
         pageIsTop ? animatePageTop_1 : animatePageDown_1,
-        animateOptions
+        animateOptions,
       ).onfinish = () => {
         elIcon.animate(
           pageIsTop ? animatePageTop_2 : animatePageDown_2,
-          animateOptions
+          animateOptions,
         );
       };
     }

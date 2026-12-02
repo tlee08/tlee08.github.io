@@ -3,8 +3,8 @@ import "~/styles.css";
 
 import {
   ColorSchemeScript,
-  mantineHtmlProps,
   MantineProvider,
+  mantineHtmlProps,
 } from "@mantine/core";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import { theme } from "~/theme";

@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import {
   Anchor,
   Badge,
@@ -13,6 +12,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { useEffect } from "react";
 import { education } from "~/data/education";
 import { experience } from "~/data/experience";
 import { identity } from "~/data/identity";
@@ -27,9 +27,9 @@ function useActiveSectionTracking() {
   const setActiveSection = useUI((state) => state.setActiveSection);
 
   useEffect(() => {
-    const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
+    const sections = SECTION_IDS.map((id) =>
+      document.getElementById(id),
+    ).filter((el): el is HTMLElement => el !== null);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -78,7 +78,12 @@ function About() {
   return (
     <Container size="lg">
       <Title order={2}>About</Title>
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xl" mt="lg" verticalSpacing="xl">
+      <SimpleGrid
+        cols={{ base: 1, sm: 2 }}
+        spacing="xl"
+        mt="lg"
+        verticalSpacing="xl"
+      >
         <Stack gap="md">
           {identity.about.map((paragraph) => (
             <Text key={paragraph}>{paragraph}</Text>
