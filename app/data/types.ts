@@ -24,6 +24,7 @@ export type Project = {
   url: string;
   image: string;
   alt: string;
+  tags: string[];
 };
 
 export type Social = {
