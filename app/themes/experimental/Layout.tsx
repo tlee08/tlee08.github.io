@@ -11,12 +11,11 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import type { SpotlightActionData } from "@mantine/spotlight";
 import { Spotlight, spotlight } from "@mantine/spotlight";
-import { Outlet } from "react-router";
-import { ScrollProgress } from "~/components/effects";
 import { identity } from "~/data/identity";
 import { projects } from "~/data/projects";
 import { socials } from "~/data/socials";
 import { useUI } from "~/stores/ui";
+import { ScrollProgress } from "~/themes/experimental/components/effects";
 
 const year = new Date().getFullYear();
 
@@ -107,7 +106,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export default function Layout() {
+export default function Layout({ children }: { children: React.ReactNode }) {
   const [opened, { toggle, close }] = useDisclosure(false);
 
   return (
@@ -165,9 +164,7 @@ export default function Layout() {
         </Stack>
       </Drawer>
 
-      <Box component="main">
-        <Outlet />
-      </Box>
+      <Box component="main">{children}</Box>
 
       <Box component="footer" className="site-footer">
         <Container size="lg">
