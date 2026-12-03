@@ -12,15 +12,27 @@ import ExperimentalLayout from "./experimental/Layout";
 import { theme as experimentalTheme } from "./experimental/theme";
 
 export const themes = {
-  dark: { theme: darkTheme, Layout: DarkLayout, Home: DarkHome },
+  dark: {
+    theme: darkTheme,
+    colorScheme: "dark",
+    Layout: DarkLayout,
+    Home: DarkHome,
+  },
   editorial: {
     theme: editorialTheme,
+    colorScheme: "light",
     Layout: EditorialLayout,
     Home: EditorialHome,
   },
-  bold: { theme: boldTheme, Layout: BoldLayout, Home: BoldHome },
+  bold: {
+    theme: boldTheme,
+    colorScheme: "dark",
+    Layout: BoldLayout,
+    Home: BoldHome,
+  },
   experimental: {
     theme: experimentalTheme,
+    colorScheme: "dark",
     Layout: ExperimentalLayout,
     Home: ExperimentalHome,
   },

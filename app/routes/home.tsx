@@ -7,12 +7,7 @@ import type { ThemeName } from "~/themes";
 import { themes } from "~/themes";
 
 function isTheme(value: string | undefined): value is ThemeName {
-  return (
-    value === "dark" ||
-    value === "editorial" ||
-    value === "bold" ||
-    value === "experimental"
-  );
+  return Object.keys(themes).includes(value ?? "");
 }
 
 export default function Home() {
@@ -20,7 +15,11 @@ export default function Home() {
   const theme = useThemeStore((state) => state.theme);
   const setTheme = useThemeStore((state) => state.setTheme);
 
-  const active: ThemeName = isTheme(params.theme) ? params.theme : theme;
+  const active: ThemeName = isTheme(params.theme)
+    ? params.theme
+    : isTheme(theme)
+      ? theme
+      : "experimental";
 
   useEffect(() => {
     if (isTheme(params.theme)) setTheme(params.theme);
@@ -31,7 +30,7 @@ export default function Home() {
   return (
     <MantineProvider
       theme={T.theme}
-      forceColorScheme={active === "editorial" ? "light" : "dark"}
+      forceColorScheme={T.colorScheme}
       key={active}
     >
       <div className={`theme-${active}`}>

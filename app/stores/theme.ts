@@ -10,9 +10,9 @@ type ThemeStore = {
 export const useThemeStore = create<ThemeStore>()(
   persist(
     (set) => ({
-      theme: "editorial",
+      theme: "experimental",
       setTheme: (theme) => set({ theme }),
     }),
-    { name: "tlee.theme" },
+    { name: "tlee08.theme" },
   ),
 );
