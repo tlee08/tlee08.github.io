@@ -1,0 +1,38 @@
+body {
+  margin: 0;
+}
+
+/* Theme switcher — sits top-right in normal flow (not pinned), inherits the
+   active theme's text color and font. */
+.theme-switcher {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 10px 20px;
+  position: relative;
+  z-index: 1000;
+}
+
+.theme-switcher__link {
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.82rem;
+  line-height: 1;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  opacity: 0.6;
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.theme-switcher__link:hover {
+  opacity: 1;
+}
+
+.theme-switcher__link.is-active {
+  opacity: 1;
+  font-weight: 600;
+  border-color: currentColor;
+}

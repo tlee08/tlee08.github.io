@@ -9,7 +9,7 @@ import {
   Text,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { Outlet } from "react-router";
+
 import { identity } from "~/data/identity";
 import { socials } from "~/data/socials";
 import { useUI } from "~/stores/ui";
@@ -35,6 +35,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           href={`#${section.id}`}
           onClick={onNavigate}
           underline="never"
+          className="nav-link"
           data-active={activeSection === section.id || undefined}
         >
           {section.label}
@@ -44,19 +45,20 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export default function Layout() {
+export default function Layout({ children }: { children: React.ReactNode }) {
   const [opened, { toggle, close }] = useDisclosure(false);
 
   return (
     <>
-      <Box component="header" pos="sticky" top={0} style={{ zIndex: 100 }}>
+      <Box component="header" className="site-header">
         <Container size="lg">
           <Group h={64} justify="space-between">
-            <Anchor href="#hero" underline="never" fw={700}>
+            <Anchor href="#hero" underline="never" className="brand">
+              <span className="brand__mark" aria-hidden="true" />
               {identity.name}
             </Anchor>
 
-            <Group gap="lg" visibleFrom="sm">
+            <Group gap={4} visibleFrom="sm" className="nav">
               <NavLinks />
             </Group>
 
@@ -64,8 +66,9 @@ export default function Layout() {
               opened={opened}
               onClick={toggle}
               hiddenFrom="sm"
-              size="sm"
+              size="md"
               aria-label="Toggle navigation"
+              className="nav-burger"
             />
           </Group>
         </Container>
@@ -77,20 +80,19 @@ export default function Layout() {
         title={identity.name}
         hiddenFrom="sm"
         size="100%"
+        classNames={{ content: "drawer-content", body: "drawer-body" }}
       >
-        <Stack gap="md">
+        <Stack gap="sm">
           <NavLinks onNavigate={close} />
         </Stack>
       </Drawer>
 
-      <Box component="main">
-        <Outlet />
-      </Box>
+      <Box component="main">{children}</Box>
 
-      <Box component="footer">
+      <Box component="footer" className="site-footer">
         <Container size="lg">
-          <Group justify="space-between" align="center" py="xl">
-            <Group gap="md">
+          <Group justify="space-between" align="center" py="lg">
+            <Group gap={4}>
               {socials.map((social) => (
                 <Anchor
                   key={social.label}
@@ -98,12 +100,13 @@ export default function Layout() {
                   target="_blank"
                   rel="noreferrer"
                   underline="never"
+                  className="footer-link"
                 >
                   {social.label}
                 </Anchor>
               ))}
             </Group>
-            <Text size="sm" c="dimmed">
+            <Text className="footer-note">
               &copy; {year} {identity.name}
             </Text>
           </Group>

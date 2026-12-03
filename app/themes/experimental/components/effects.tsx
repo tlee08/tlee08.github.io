@@ -1,0 +1,215 @@
+import { useReducedMotion } from "@mantine/hooks";
+import type {
+  CSSProperties,
+  ReactNode,
+  PointerEvent as ReactPointerEvent,
+} from "react";
+import { useEffect, useRef } from "react";
+
+/* ---------------- GlareCard ---------------- */
+export function GlareCard({
+  children,
+  href,
+  className = "",
+  style,
+}: {
+  children: ReactNode;
+  href?: string;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const onMove = (e: ReactPointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty(
+      "--mx",
+      `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`,
+    );
+    el.style.setProperty(
+      "--my",
+      `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`,
+    );
+  };
+
+  const cls = `card glare ${className}`.trim();
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className={cls}
+        style={style}
+        onPointerMove={onMove}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <div className={cls} style={style} onPointerMove={onMove}>
+      {children}
+    </div>
+  );
+}
+
+/* ---------------- Magnetic ---------------- */
+export function Magnetic({
+  children,
+  strength = 8,
+}: {
+  children: ReactNode;
+  strength?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+
+  const onMove = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    if (reduceMotion || e.pointerType !== "mouse") return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    el.style.transform = `translate(${(e.clientX - (r.left + r.width / 2)) / strength}px, ${
+      (e.clientY - (r.top + r.height / 2)) / strength
+    }px)`;
+  };
+
+  const onLeave = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    e.currentTarget.style.transform = "";
+  };
+
+  return (
+    <span className="magnetic" onPointerMove={onMove} onPointerLeave={onLeave}>
+      {children}
+    </span>
+  );
+}
+
+/* ---------------- ScrollProgress ---------------- */
+export function ScrollProgress() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let raf = 0;
+
+    const update = () => {
+      const el = ref.current;
+      if (!el) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? window.scrollY / max : 0;
+      el.style.transform = `scaleX(${p})`;
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  return <div ref={ref} className="scroll-progress" aria-hidden="true" />;
+}
+
+/* ---------------- ScrollOrb ---------------- */
+export function ScrollOrb() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (reduceMotion) {
+      el.style.transform = "";
+      return;
+    }
+
+    let raf = 0;
+    let lastScroll = window.scrollY;
+    let velocity = 0;
+    let angle = 0;
+    let lastTime = 0;
+
+    const apply = () => {
+      el.style.transform = `rotateX(0deg) rotateZ(${angle}deg)`;
+    };
+
+    const frame = (now: number) => {
+      const dt = lastTime ? Math.min(64, now - lastTime) : 16;
+      lastTime = now;
+      angle += velocity * (dt / 16);
+      velocity *= 0.98 ** (dt / 16);
+      apply();
+      if (Math.abs(velocity) > 0.004) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        velocity = 0;
+        raf = 0;
+      }
+    };
+
+    const kick = () => {
+      if (!raf) {
+        lastTime = 0;
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      velocity += (y - lastScroll) * 0.03;
+      velocity = Math.max(-3, Math.min(3, velocity));
+      lastScroll = y;
+      kick();
+    };
+
+    apply();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [reduceMotion]);
+
+  return (
+    <div className="scroll-orb" aria-hidden="true">
+      <div ref={ref} className="scroll-orb__inner">
+        <svg
+          viewBox="0 0 400 400"
+          className="scroll-orb__svg"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="200" cy="200" r="180" className="orb-ring" />
+          {[30, 56, 82, 108, 134, 160].map((rx) => (
+            <ellipse
+              key={rx}
+              cx="200"
+              cy="200"
+              rx={rx}
+              ry="180"
+              className="orb-ring"
+            />
+          ))}
+          {[40, 70, 100, 130, 160].map((ry) => (
+            <ellipse
+              key={ry}
+              cx="200"
+              cy="200"
+              rx="180"
+              ry={ry}
+              className="orb-ring"
+            />
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+}

@@ -14,25 +14,29 @@ type Pages = {
   "/": {
     params: {};
   };
+  "/:theme": {
+    params: {
+      "theme": string;
+    };
+  };
 };
 
 type RouteFiles = {
   "root.tsx": | {
     id: "root";
-    page: | "/";
+    page: "/" | "/:theme";
   };
-  "routes/layout.tsx": | {
-    id: "routes/layout";
-    page: | "/";
-  };
-  "routes/home.tsx": | {
+  "routes/home.tsx": {
     id: "routes/home";
     page: | "/";
+  } | {
+    id: "theme";
+    page: | "/:theme";
   };
 };
 
 type RouteModules = {
   "root": typeof import("./app/root.tsx");
-  "routes/layout": typeof import("./app/routes/layout.tsx");
   "routes/home": typeof import("./app/routes/home.tsx");
+  "theme": typeof import("./app/routes/home.tsx");
 };
